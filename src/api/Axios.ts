@@ -1,15 +1,20 @@
-import { useState, useCallback } from 'react'
+import { useCallback } from 'react'
 import axios from 'axios'
 import { useAlert } from 'components/Alert'
+import { useUiStateStore } from 'store/UiState'
 
 interface APIResponse<T> {
     valid: boolean
     result?: T
 }
 
+export interface QueryItem {
+    key: string
+    value: string
+}
+
 export const useAxios = () => {
-    // 로딩 스피너를 위한 상태
-    const [isLoading, setIsLoading] = useState(false)
+    const setIsLoading = useUiStateStore(state => state.setIsLoading)
 
     // 공통 에러 핸들러 함수
     const errorHandler = useCallback((error: unknown) => {
@@ -30,7 +35,7 @@ export const useAxios = () => {
 
     // post 호출
     const post = useCallback(
-        async <T,>(endpoint: string, body: object): Promise<APIResponse<T>> => {
+        async <T>(endpoint: string, body: object): Promise<APIResponse<T>> => {
             setIsLoading(true)
             try {
                 const response = await axios.post<T>(endpoint, body, {
@@ -49,26 +54,29 @@ export const useAxios = () => {
 
     // get 호출
     const get = useCallback(
-        async <T,>(
+        async <T>(
             endpoint: string,
-            queries: Record<string, string> = {},
+            queries: QueryItem[] = [],
         ): Promise<APIResponse<T>> => {
-            setIsLoading(true)
             try {
-                const response = await axios.get<T>(endpoint, {
-                    params: queries,
-                    headers: authHeaders(),
-                })
+                const params = queries.reduce((acc, query) => {
+                    acc[query.key] = query.value
+                    return acc
+                }, {} as Record<string, string>)
+
+                console.log('Request:', endpoint, params) // 요청 로그 추가
+                const response = await axios.get<T>(endpoint, { params })
+                console.log('Response:', response) // 응답 로그 추가
+
                 return { valid: true, result: response.data }
             } catch (error) {
+                console.error('Error:', error) // 에러 로그 추가
                 errorHandler(error)
                 return { valid: false }
-            } finally {
-                setIsLoading(false)
             }
         },
-        [authHeaders, errorHandler],
+        [errorHandler],
     )
 
-    return { post, get, isLoading }
+    return { post, get }
 }
