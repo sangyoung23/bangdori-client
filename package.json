@@ -59,6 +59,7 @@
     ]
   },
   "devDependencies": {
+    "@emotion/babel-plugin": "^11.13.5",
     "@eslint/js": "^9.14.0",
     "@types/express": "^5.0.0",
     "eslint": "^8.57.1",

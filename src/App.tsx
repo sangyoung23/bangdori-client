@@ -6,14 +6,15 @@ import AButton from 'components/AButton'
 import ACheckSelector from 'components/ACheckSelector'
 import ASelector from 'components/ASelector'
 import AInput from 'components/AInput'
+import AInputRange from 'components/AInputRange'
+
+// TODO
+// 1. ASelector 선택 시 선택한 값 안보임 박스에
+// 2. AInputRange input 2개 말고 하나로 구현
 
 // 작업 목록
-// 1. zustand 전역 store 생성
-// 2. proxy 설정
-// 3. AButton 공통 컴포넌트 생성
-// 4. 전역 스타일 설정
-// 5. selectBox 공통 컴포넌트 생성 및 SelectObjectType 전역 타입 생성
-// 6. AInput 공통 컴포넌트 개발중
+// 1. AInput 공통 컴포넌트 개발 완료
+// 2. AInputRange 공통 컴포넌트 개발
 
 // #3F52FF
 // #FF9900
@@ -64,6 +65,10 @@ const App = () => {
         console.log(option, 'value')
     }
 
+    const handleOnChange = (value: string) => {
+        console.log(value, 'dzdzdzdz')
+    }
+
     return (
         <div className="App">
             <Loader />
@@ -78,7 +83,14 @@ const App = () => {
                 onChange={setSelectedValue}
                 placeholder="선택해주세요"
             />
-            <AInput />
+            <AInput
+                width="250px"
+                onChange={handleOnChange}
+                placeholder="ㅋㅋㅋ테스트"
+                maxLength={5}
+            />
+
+            <AInputRange />
         </div>
     )
 }
