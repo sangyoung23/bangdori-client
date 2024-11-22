@@ -1,68 +1,138 @@
 import React, { useState } from 'react'
+import styled from '@emotion/styled'
 
-interface PriceRangeProps {
-    min?: number
-    max?: number
+interface RangeContainerProps {
+    width?: string
+}
+
+const RangeContainer = styled.div<RangeContainerProps>`
+    width: ${({ width }) => width || '300px'};
+    position: relative;
+    padding: 10px 0;
+`
+
+const Slider = styled.input`
+    position: absolute;
+    width: 100%;
+    height: 4px;
+    background: transparent;
+    -webkit-appearance: none;
+
+    &::-webkit-slider-thumb {
+        width: 16px;
+        height: 16px;
+        background-color: #007bff;
+        border-radius: 50%;
+        cursor: pointer;
+        position: relative;
+        z-index: 3;
+        border: 2px solid white; /* 테두리 추가 */
+        transition: transform 0.2s ease;
+    }
+
+    &::-webkit-slider-thumb:hover {
+        transform: scale(1.2);
+    }
+
+    &::-webkit-slider-thumb::before {
+        content: '';
+        position: absolute;
+        width: 24px;
+        height: 24px;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background-color: transparent;
+        border-radius: 50%;
+        z-index: -1;
+    }
+`
+
+const Track = styled.div`
+    position: absolute;
+    width: 100%;
+    height: 4px;
+    background: #ddd;
+    border-radius: 5px;
+`
+
+const Highlight = styled.div<{ left: number; right: number }>`
+    position: absolute;
+    height: 4px;
+    background-color: #007bff;
+    border-radius: 5px;
+    left: ${({ left }) => `${left}%`};
+    right: ${({ right }) => `${right}%`};
+`
+
+const LabelContainer = styled.div<RangeContainerProps>`
+    display: flex;
+    justify-content: space-between;
+    margin-top: 10px;
+    font-size: 14px;
+    color: #555;
+    width: ${({ width }) => width || '300px'};
+`
+
+interface DualRangeProps {
+    min: number
+    max: number
+    step?: number
+    width?: string
     onChange?: (range: { min: number; max: number }) => void
 }
 
-const AInputRange: React.FC<PriceRangeProps> = ({
-    min = 0,
-    max = 100000,
+const AInputRange: React.FC<DualRangeProps> = ({
+    min,
+    max,
+    step = 1,
+    width,
     onChange,
 }) => {
-    const [minPrice, setMinPrice] = useState(min)
-    const [maxPrice, setMaxPrice] = useState(max)
+    const [minValue, setMinValue] = useState(min)
+    const [maxValue, setMaxValue] = useState(max)
 
     const handleMinChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const newMinPrice = Number(e.target.value)
-
-        if (newMinPrice <= maxPrice) {
-            setMinPrice(newMinPrice)
-            onChange?.({ min: newMinPrice, max: maxPrice })
-        }
+        const value = Math.min(Number(e.target.value), maxValue - step)
+        setMinValue(value)
+        onChange?.({ min: value, max: maxValue })
     }
 
     const handleMaxChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const newMaxPrice = Number(e.target.value)
-
-        if (newMaxPrice >= minPrice) {
-            setMaxPrice(newMaxPrice)
-            onChange?.({ min: minPrice, max: newMaxPrice })
-        }
+        const value = Math.max(Number(e.target.value), minValue + step)
+        setMaxValue(value)
+        onChange?.({ min: minValue, max: value })
     }
 
-    return (
-        <div className="w-full p-4">
-            <div className="flex justify-between text-sm text-gray-600 mb-2">
-                <span>최소 가격: {minPrice.toLocaleString()}원</span>
-                <span>최대 가격: {maxPrice.toLocaleString()}원</span>
-            </div>
+    const calculateLeft = () => ((minValue - min) / (max - min)) * 100
+    const calculateRight = () => 100 - ((maxValue - min) / (max - min)) * 100
 
-            <div className="relative w-full h-2 bg-gray-200 rounded-full">
-                <input
+    return (
+        <div>
+            <RangeContainer width={width}>
+                <Track />
+                <Highlight left={calculateLeft()} right={calculateRight()} />
+                <Slider
                     type="range"
                     min={min}
                     max={max}
-                    value={minPrice}
+                    step={step}
+                    value={minValue}
                     onChange={handleMinChange}
-                    className="absolute top-0 w-full h-full appearance-none bg-transparent"
-                    style={{
-                        zIndex: 10,
-                    }}
                 />
-                <input
+                <Slider
                     type="range"
                     min={min}
                     max={max}
-                    value={maxPrice}
+                    step={step}
+                    value={maxValue}
                     onChange={handleMaxChange}
-                    className="absolute top-0 w-full h-full appearance-none bg-transparent"
-                    style={{
-                        zIndex: 10,
-                    }}
                 />
-            </div>
+            </RangeContainer>
+            <LabelContainer width={width}>
+                <span>최소 가격: {minValue.toLocaleString()}원</span>
+                <span>최대 가격: {maxValue.toLocaleString()}원</span>
+            </LabelContainer>
         </div>
     )
 }

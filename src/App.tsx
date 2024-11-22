@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 import Loader from 'components/Loader'
 import 'App.css'
 import { useAxios } from 'api/Axios'
@@ -7,14 +7,15 @@ import ACheckSelector from 'components/ACheckSelector'
 import ASelector from 'components/ASelector'
 import AInput from 'components/AInput'
 import AInputRange from 'components/AInputRange'
+import Grid from 'components/Grid/Grid'
+import { SelectObjectType } from 'types/select'
 
 // TODO
-// 1. ASelector 선택 시 선택한 값 안보임 박스에
-// 2. AInputRange input 2개 말고 하나로 구현
+// 1. data grid 공통 컴포넌트 개발하기
 
 // 작업 목록
-// 1. AInput 공통 컴포넌트 개발 완료
-// 2. AInputRange 공통 컴포넌트 개발
+// 1. AInputRange 공통 컴포넌트 개발완료
+// 2. ag-grid 라이브러리 공통 컴포넌트 개발중
 
 // #3F52FF
 // #FF9900
@@ -22,11 +23,6 @@ import AInputRange from 'components/AInputRange'
 // #717171
 // #F7F7FA
 // #FFFFFF
-
-interface Option {
-    value: string
-    text: string
-}
 
 const App = () => {
     const { get } = useAxios()
@@ -51,7 +47,7 @@ const App = () => {
         console.log('select change', selected)
     }
 
-    // const [selectedValue, setSelectedValue] = useState('')
+    const [setVar, setSelVar] = useState<string>('')
 
     const options = [
         { value: '1', text: '옵션 1' },
@@ -61,12 +57,17 @@ const App = () => {
         { value: '5', text: '옵션 5' },
     ]
 
-    const setSelectedValue = (option: Option) => {
+    const handleSel = (option: SelectObjectType) => {
         console.log(option, 'value')
+        setSelVar(option.value)
     }
 
     const handleOnChange = (value: string) => {
         console.log(value, 'dzdzdzdz')
+    }
+
+    const handleRangeChange = (range: { min: number; max: number }) => {
+        console.log(range, 'range')
     }
 
     return (
@@ -80,7 +81,8 @@ const App = () => {
             />
             <ASelector
                 options={options}
-                onChange={setSelectedValue}
+                onChange={handleSel}
+                value={setVar}
                 placeholder="선택해주세요"
             />
             <AInput
@@ -90,7 +92,14 @@ const App = () => {
                 maxLength={5}
             />
 
-            <AInputRange />
+            <AInputRange
+                min={0}
+                max={100000}
+                step={50}
+                onChange={handleRangeChange}
+            />
+
+            <Grid />
         </div>
     )
 }
