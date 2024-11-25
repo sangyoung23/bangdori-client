@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import Loader from 'components/Loader'
 import 'App.css'
 import { useAxios } from 'api/Axios'
@@ -8,14 +8,19 @@ import ASelector from 'components/ASelector'
 import AInput from 'components/AInput'
 import AInputRange from 'components/AInputRange'
 import Grid from 'components/Grid/Grid'
+import Map from 'components/KakaoMap/Map'
 import { SelectObjectType } from 'types/select'
+import { ColDef, ValueFormatterParams } from 'ag-grid-community'
+import { CustomCellRendererProps } from 'ag-grid-react'
 
 // TODO
-// 1. data grid 공통 컴포넌트 개발하기
+// 1. kakaoMap api key .env 설정하기
+// 2. 화면 개발 들어가기
+// 3. 맵 화면 개발시 맵 컴포넌트 추가 기능 넣기
 
 // 작업 목록
-// 1. AInputRange 공통 컴포넌트 개발완료
-// 2. ag-grid 라이브러리 공통 컴포넌트 개발중
+// 1. Grid 공통 컴포넌트 개발 및 한글화 파일 적용 완료
+// 2. kakao Map api로 지도 공통 컴포넌트 개발
 
 // #3F52FF
 // #FF9900
@@ -25,6 +30,66 @@ import { SelectObjectType } from 'types/select'
 // #FFFFFF
 
 const App = () => {
+    interface ResultType {
+        mission: string
+        company: string
+        location: string
+        date: string
+        time: string
+        rocket: string
+        price: number
+        successful: boolean
+    }
+
+    const MissionResultRenderer = (params: CustomCellRendererProps) => (
+        <span
+            style={{
+                display: 'flex',
+                justifyContent: 'center',
+                height: '100%',
+                alignItems: 'center',
+            }}
+        >
+            {
+                <img
+                    alt={`${params.value}`}
+                    src={`https://www.ag-grid.com/example-assets/icons/${
+                        params.value ? 'tick-in-circle' : 'cross-in-circle'
+                    }.png`}
+                    style={{ width: 'auto', height: 'auto' }}
+                />
+            }
+        </span>
+    )
+
+    const [rowData, setRowData] = useState<ResultType[]>([])
+
+    const dateFormatter = (params: ValueFormatterParams): string => {
+        return new Date(params.value).toLocaleDateString('en-us', {
+            weekday: 'long',
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric',
+        })
+    }
+
+    const [headers] = useState<ColDef[]>([
+        { field: 'mission', width: 150, cellRenderer: MissionResultRenderer },
+        { field: 'company', width: 130 },
+        { field: 'location', width: 225 },
+        { field: 'date', width: 150, valueFormatter: dateFormatter },
+        { field: 'price', width: 130 },
+        { field: 'successful', width: 120 },
+        { field: 'rocket' },
+    ])
+
+    // 더미데이터
+    useEffect(() => {
+        fetch('https://www.ag-grid.com/example-assets/space-mission-data.json')
+            .then(result => result.json())
+            .then(rowData => setRowData(rowData))
+    }, [])
+
     const { get } = useAxios()
 
     const onClickBtn = async () => {
@@ -99,7 +164,8 @@ const App = () => {
                 onChange={handleRangeChange}
             />
 
-            <Grid />
+            <Grid items={rowData} columns={headers} />
+            <Map />
         </div>
     )
 }
