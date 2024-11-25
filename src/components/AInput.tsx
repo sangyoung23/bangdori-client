@@ -1,7 +1,13 @@
 import React from 'react'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
+import { faUser } from '@fortawesome/free-solid-svg-icons'
+import { faLock } from '@fortawesome/free-solid-svg-icons'
+import { faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons'
 
 interface AInputProps {
     width?: string
+    iconType?: 'user' | 'password' | 'search'
+    type?: 'text' | 'password' | 'email'
     onChange?: (value: string) => void
     placeholder?: string
     maxLength?: number
@@ -10,7 +16,9 @@ interface AInputProps {
 
 const AInput: React.FC<AInputProps> = ({
     width = '250px',
+    iconType,
     onChange,
+    type = 'text',
     placeholder = '검색어를 입력하세요.',
     maxLength,
     disabled = false,
@@ -42,6 +50,7 @@ const AInput: React.FC<AInputProps> = ({
             backgroundColor: 'transparent',
             outline: 'none',
             fontSize: '14px',
+            height: '28px',
             color: disabled ? '#999' : '#333',
             transition: 'color 0.3s ease',
             cursor: disabled ? 'not-allowed' : 'text',
@@ -71,8 +80,11 @@ const AInput: React.FC<AInputProps> = ({
 
     return (
         <div style={styles.container}>
-            <i style={styles.icon}>&#128269;</i>
+            {iconType === 'search' ? (
+                <FontAwesomeIcon style={styles.icon} icon={faMagnifyingGlass} />
+            ) : null}
             <input
+                type={type}
                 style={styles.input}
                 placeholder={placeholder}
                 onFocus={handleFocus}
@@ -81,6 +93,11 @@ const AInput: React.FC<AInputProps> = ({
                 maxLength={maxLength}
                 disabled={disabled}
             />
+            {iconType === 'user' ? (
+                <FontAwesomeIcon style={styles.icon} icon={faUser} />
+            ) : iconType === 'password' ? (
+                <FontAwesomeIcon style={styles.icon} icon={faLock} />
+            ) : null}
         </div>
     )
 }

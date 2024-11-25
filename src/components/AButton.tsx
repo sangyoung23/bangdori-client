@@ -4,6 +4,7 @@ import React, { ReactNode } from 'react'
 const Button = styled.button`
     position: relative;
     border: none;
+    height: 42px;
     display: inline-block;
     padding: 8px 20px;
     border-radius: 10px;
@@ -11,13 +12,12 @@ const Button = styled.button`
     text-decoration: none;
     font-weight: 600;
     transition: 0.25s;
-    background-color: #ffffff;
-    color: #000000;
-    border: 1px solid #000000;
+    background-color: #3f52ff;
+    color: #ffffff;
 
     &:hover {
         letter-spacing: 2px;
-        transform: scale(1.1);
+        transform: scale(1.05);
         cursor: pointer;
     }
 `

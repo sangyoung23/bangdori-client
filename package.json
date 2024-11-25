@@ -29,6 +29,7 @@
         "react": "^18.3.1",
         "react-bootstrap": "^2.10.5",
         "react-dom": "^18.3.1",
+        "react-router-dom": "^7.0.1",
         "react-scripts": "5.0.1",
         "sweetalert2": "^11.14.5",
         "sweetalert2-react-content": "^5.0.7",
@@ -66,8 +67,6 @@
         "@types/express": "^5.0.0",
         "eslint": "^8.57.1",
         "eslint-plugin-react": "^7.37.2",
-        "globals": "^15.11.0",
-        "typescript-eslint": "^8.12.2"
-    },
-    "proxy": "http://localhost:8080"
+        "globals": "^15.11.0"
+    }
 }
