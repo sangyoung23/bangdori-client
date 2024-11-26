@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import Loader from 'components/Loader'
+import Loader from 'components/Elements/Loader'
 import 'App.css'
 // import { useAxios } from 'api/Axios'
 // import AButton from 'components/AButton'
@@ -13,24 +13,23 @@ import 'App.css'
 // import { ColDef, ValueFormatterParams } from 'ag-grid-community'
 // import { CustomCellRendererProps } from 'ag-grid-react'
 import { Route, Routes, Navigate } from 'react-router-dom'
-import Login from 'pages/Login'
-import Home from 'pages/Home'
+import Login from 'components/Pages/Login'
+import Home from 'components/Pages/Home'
 import Map from 'components/KakaoMap/Map'
-import ProdRegistration from 'pages/ProdRegistration'
-import BarRegistration from 'pages/BarRegistration'
-import RentRegistration from 'pages/RentRegistration'
+import ProdRegistration from 'components/Pages/ProdRegistration'
+import BarRegistration from 'components/Pages/BarRegistration'
+import RentRegistration from 'components/Pages/RentRegistration'
 
 // TODO
-// - Header 컴포넌트 완성하기, Home(매물관리) 컴포넌트 완성하기, Map 컴포넌트 완성하기
+// - Header 컴포넌트 구현하기 , 헤더에 오른쪽 회원정보 드롭박스 구현하기
+// - Home 페이지 구현하기
 // - kakaoMap api key .env 설정하기
 // -맵 화면 개발시 맵 컴포넌트 추가 기능 넣기
 
 // 작업 목록
-// 1. 로그인 페이지 화면 개발완료
-// 2. react-router-dom 세팅 완료
-// 3. AButton, AInput 스타일 수정
-// 4. image 확장자 declare module 선언
-// 5. Header 컴포넌트 개발중
+// 1. checkbox 공통 컴포넌트 개발완료
+// 2. AModal 공통 컴포넌트 개발완료
+// 3. 회원 정보 수정 팝업 개발완료
 
 // #3F52FF
 // #FF9900

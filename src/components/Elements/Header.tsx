@@ -2,7 +2,7 @@ import React from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faHouse } from '@fortawesome/free-solid-svg-icons'
 import styled from '@emotion/styled'
-import AInput from 'components/AInput'
+import AInput from 'components/Elements/AInput'
 import { Link } from 'react-router-dom'
 
 const NavBars = styled.div`

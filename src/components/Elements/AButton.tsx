@@ -1,7 +1,7 @@
 import styled from '@emotion/styled'
 import React, { ReactNode } from 'react'
 
-const Button = styled.button`
+const Button = styled.button<{ btnType?: string }>`
     position: relative;
     border: none;
     height: 42px;
@@ -10,27 +10,34 @@ const Button = styled.button`
     border-radius: 10px;
     box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
     text-decoration: none;
-    font-weight: 600;
+    font-weight: 400;
+    font-size: 13px;
     transition: 0.25s;
-    background-color: #3f52ff;
-    color: #ffffff;
+    background-color: ${({ btnType }) =>
+        btnType === 'close' ? '#FBFBFB' : '#2f3545'};
+    color: ${({ btnType }) => (btnType === 'close' ? '#000000' : '#ffffff')};
 
     &:hover {
-        letter-spacing: 2px;
-        transform: scale(1.05);
+        transform: scale(1.1);
         cursor: pointer;
     }
 `
 
 interface AButtonPropsType {
+    btnType?: 'normal' | 'close'
     children?: ReactNode
     disabled?: boolean
     onClick?: () => void
 }
 
-const AButton = ({ children, disabled, onClick }: AButtonPropsType) => {
+const AButton = ({
+    btnType = 'normal',
+    children,
+    disabled,
+    onClick,
+}: AButtonPropsType) => {
     return (
-        <Button disabled={disabled} onClick={onClick}>
+        <Button btnType={btnType} disabled={disabled} onClick={onClick}>
             {children}
         </Button>
     )

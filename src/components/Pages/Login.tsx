@@ -1,7 +1,7 @@
 import styled from '@emotion/styled'
 import React from 'react'
-import AInput from 'components/AInput'
-import AButton from 'components/AButton'
+import AInput from 'components/Elements/AInput'
+import AButton from 'components/Elements/AButton'
 import logo from 'assets/img/logo.png'
 
 const Wrapper = styled.div`
@@ -80,16 +80,18 @@ const Login = () => {
                 <LeftSection>
                     <Title>Bangdori</Title>
                     <AInput
+                        label="아이디"
                         type="text"
                         iconType="user"
                         width="100%"
-                        placeholder="Enter your name"
+                        placeholder="아이디를 입력 해주세요."
                     />
                     <AInput
+                        label="비밀번호"
                         type="password"
                         iconType="password"
                         width="100%"
-                        placeholder="Enter your password"
+                        placeholder="비밀번호를 입력 해주세요."
                     />
                     <AButton>로그인</AButton>
                 </LeftSection>

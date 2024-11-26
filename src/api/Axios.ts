@@ -1,6 +1,6 @@
 import { useCallback } from 'react'
 import axios from 'axios'
-import { useAlert } from 'components/Alert'
+import { useAlert } from 'components/Elements/Alert'
 import { useUiStateStore } from 'store/UiState'
 
 interface APIResponse<T> {
