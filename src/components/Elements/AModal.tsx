@@ -74,49 +74,11 @@ const ModalContent = styled.div`
     text-align: left;
 `
 
-const ModalDescription = styled.p`
-    color: #6b7280;
-    margin-bottom: 24px;
-    line-height: 1.5;
-`
-
 const ButtonGroup = styled.div`
     display: flex;
     justify-content: center;
     gap: 12px;
     padding: 0 24px 24px;
-`
-
-const Button = styled.button`
-    flex: 1;
-    padding: 10px 16px;
-    border-radius: 8px;
-    font-weight: 600;
-    transition: all 0.3s ease;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-`
-
-const CancelButton = styled(Button)`
-    background-color: white;
-    border: 1px solid #d1d5db;
-    color: #111827;
-
-    &:hover {
-        background-color: #f9fafb;
-    }
-`
-
-const ConfirmButton = styled(Button)`
-    background-color: #7c3aed;
-    color: white;
-    border: none;
-
-    &:hover {
-        background-color: #6d28d9;
-    }
 `
 
 const AModal: React.FC<AModalProps> = ({ value, title, onClose, children }) => {
@@ -141,15 +103,9 @@ const AModal: React.FC<AModalProps> = ({ value, title, onClose, children }) => {
                                 <FontAwesomeIcon icon={faXmark} />
                             </CloseButton>
                         </ModalHeader>
-                        <ModalContent>
-                            {children}
-                            {/* <ModalDescription>
-                                Are you sure you want to deactivate your
-                                account? All of your data will be permanently
-                                removed. This action cannot be undone.
-                            </ModalDescription> */}
-                        </ModalContent>
+                        <ModalContent>{children}</ModalContent>
                         <ButtonGroup>
+                            {/* 저장 api 연결 */}
                             <AButton>저장</AButton>
                             <AButton btnType="close" onClick={closeModal}>
                                 닫기

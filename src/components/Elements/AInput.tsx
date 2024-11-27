@@ -13,15 +13,16 @@ interface AInputProps {
     onChange?: (value: string) => void
     placeholder?: string
     maxLength?: number
+    mb?: string
     disabled?: boolean
     label?: string
 }
 
-const InputWrapper = styled.div<{ width?: string }>`
+const InputWrapper = styled.div<{ width?: string; mb?: string }>`
     display: flex;
     flex-direction: column;
     width: ${props => props.width || '250px'};
-    margin-bottom: 10px;
+    margin-bottom: ${props => props.mb || '0px'};
 `
 
 const InputLabel = styled.label`
@@ -60,7 +61,7 @@ const StyledInput = styled.input<{ disabled?: boolean }>`
     outline: none;
     font-size: 14px;
     height: 28px;
-    color: ${props => (props.disabled ? '#999' : '#333')};
+    color: ${props => (props.disabled ? '#999' : '#0c0707')};
     transition: color 0.3s ease;
     cursor: ${props => (props.disabled ? 'not-allowed' : 'text')};
 `
@@ -73,6 +74,7 @@ const AInput: React.FC<AInputProps> = ({
     placeholder = '검색어를 입력하세요.',
     maxLength,
     disabled = false,
+    mb,
     label = '',
 }) => {
     const handleFocus = (e: React.FocusEvent<HTMLInputElement>) => {
@@ -128,7 +130,7 @@ const AInput: React.FC<AInputProps> = ({
     }
 
     return (
-        <InputWrapper width={width}>
+        <InputWrapper width={width} mb={mb}>
             {label && <InputLabel>{label}</InputLabel>}
             <InputContainer disabled={disabled}>
                 {renderIcon()}

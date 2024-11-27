@@ -26,10 +26,13 @@ import RentRegistration from 'components/Pages/RentRegistration'
 // - kakaoMap api key .env 설정하기
 // -맵 화면 개발시 맵 컴포넌트 추가 기능 넣기
 
-// 작업 목록
-// 1. checkbox 공통 컴포넌트 개발완료
-// 2. AModal 공통 컴포넌트 개발완료
-// 3. 회원 정보 수정 팝업 개발완료
+// 작업 목록 프론트
+// 1.Header 공통 컴포넌트 개발완료, 회원정보 dropdown 구현완료
+// 2. Home 매물관리 페이지 개발중
+
+// 작업 목록 백엔드
+// 1. 매물 관련 로직 작성중
+// 2. 공통 코드 생성 및 공통코드 호출 api 개발중
 
 // #3F52FF
 // #FF9900
