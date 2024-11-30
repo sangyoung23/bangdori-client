@@ -6,6 +6,13 @@ import { useUiStateStore } from 'store/UiState'
 interface APIResponse<T> {
     valid: boolean
     result?: T
+    message?: string
+}
+
+interface ApiResponse<T> {
+    STATUS: string
+    RESULT: T
+    MESSAGE: any
 }
 
 export interface QueryItem {
@@ -38,10 +45,18 @@ export const useAxios = () => {
         async <T>(endpoint: string, body: object): Promise<APIResponse<T>> => {
             setIsLoading(true)
             try {
-                const response = await axios.post<T>(endpoint, body, {
-                    headers: { ...authHeaders() },
-                })
-                return { valid: true, result: response.data }
+                const response = await axios.post<ApiResponse<T>>(
+                    endpoint,
+                    body,
+                    {
+                        headers: { ...authHeaders() },
+                    },
+                )
+                return {
+                    valid: response.data.STATUS === '200',
+                    result: response.data.RESULT,
+                    message: response.data.MESSAGE,
+                }
             } catch (error) {
                 errorHandler(error)
                 return { valid: false }
@@ -65,10 +80,16 @@ export const useAxios = () => {
                 }, {} as Record<string, string>)
 
                 console.log('Request:', endpoint, params) // 요청 로그 추가
-                const response = await axios.get<T>(endpoint, { params })
+                const response = await axios.get<ApiResponse<T>>(endpoint, {
+                    params,
+                })
                 console.log('Response:', response) // 응답 로그 추가
 
-                return { valid: true, result: response.data }
+                return {
+                    valid: response.data.STATUS === '200',
+                    result: response.data.RESULT,
+                    message: response.data.MESSAGE,
+                }
             } catch (error) {
                 console.error('Error:', error) // 에러 로그 추가
                 errorHandler(error)
