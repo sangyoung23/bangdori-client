@@ -47,6 +47,8 @@ const CheckBoxItem = styled.div<{
     designBorderRight?: string
     borderRight?: string
     disabled?: boolean
+    isLastInRow?: boolean // 추가: 마지막 항목 여부
+    isLastRowItem?: boolean // 추가: 마지막 행의 항목 여부
 }>`
     border: ${({ designBorder }) => designBorder || 'none'};
     background: ${({ bg }) => bg || '#ffffff'};
@@ -55,16 +57,14 @@ const CheckBoxItem = styled.div<{
     display: flex;
     justify-content: ${({ designAlign }) => designAlign || 'center'};
     align-items: center;
-    border-right: ${({ designBorderRight }) =>
-        designBorderRight || '1px solid #ccd2e1'};
+    border-right: ${({ isLastInRow, isLastRowItem, designBorderRight }) =>
+        isLastInRow && !isLastRowItem
+            ? 'none'
+            : designBorderRight || '1px solid #ccd2e1'};
     cursor: ${({ disabled }) => (disabled ? 'not-allowed' : 'pointer')};
     opacity: ${({ disabled }) => (disabled ? '0.5' : '1')};
     font-size: 15px;
     color: #000;
-
-    &:last-child {
-        border-right: ${({ borderRight }) => borderRight || 'none'};
-    }
 `
 
 const RadioIcon = styled.span`
@@ -99,6 +99,25 @@ const ACheckBoxGroup: React.FC<ACheckBoxGroupProps> = ({
         ? `0 0 calc((100% - ${cols - 1} * 2px) / ${cols})`
         : '1 1 0'
 
+    // 각 행에서 마지막 항목을 판단하는 함수
+    const isLastInRow = (index: number) => {
+        if (!cols) return false
+
+        // 몇 번째 줄에 속하는지 계산
+        const rowIndex = Math.floor(index / cols)
+
+        // 해당 줄에서 마지막 항목인지 확인
+        return (index + 1) % cols === 0
+    }
+
+    // 마지막 행의 아이템 여부 확인
+    const isLastRowItem = (index: number) => {
+        if (!cols) return false
+        const totalRows = Math.ceil(items.length / cols) // 전체 행 수
+        const lastRowStartIndex = (totalRows - 1) * cols // 마지막 행의 시작 인덱스
+        return index >= lastRowStartIndex
+    }
+
     const handleClick = (id: number) => {
         if (disabled) return
 
@@ -120,7 +139,7 @@ const ACheckBoxGroup: React.FC<ACheckBoxGroupProps> = ({
 
     return (
         <CheckBoxContainer w={w} designAlign={designAlign}>
-            {items.map(item => (
+            {items.map((item, index) => (
                 <CheckBoxItem
                     key={item.id}
                     onClick={() => handleClick(item.id)}
@@ -132,6 +151,8 @@ const ACheckBoxGroup: React.FC<ACheckBoxGroupProps> = ({
                     designBorderRight={designBorderRight}
                     borderRight={borderRight}
                     disabled={disabled}
+                    isLastInRow={isLastInRow(index)} // 마지막 항목 체크
+                    isLastRowItem={isLastRowItem(index)} // 마지막 행의 항목 체크
                 >
                     {selectedValues.some(value => value.id === item.id) && (
                         <FontAwesomeIcon

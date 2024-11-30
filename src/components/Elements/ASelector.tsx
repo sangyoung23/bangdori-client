@@ -4,8 +4,9 @@ import { SelectObjectType } from 'types/select'
 
 const SelectContainer = styled.div`
     position: relative;
-    width: 150px;
+    width: 100%;
     user-select: none;
+    margin : 0 2px;
 `
 
 const SelectButton = styled.div`

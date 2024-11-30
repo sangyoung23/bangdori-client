@@ -2,13 +2,34 @@ import React from 'react'
 import styled from '@emotion/styled'
 import Header from 'components/Elements/Header'
 import AInput from 'components/Elements/AInput'
+import ACheckBoxGroup from 'components/Elements/ACheckBoxGroup'
+import ASelector from 'components/Elements/ASelector'
+import ACheckSelector from 'components/Elements/ACheckSelector'
+import AButton from 'components/Elements/AButton'
+import ARadioButtonGroup from 'components/Elements/ARadioButtonGroup'
+import ATextarea from 'components/Elements/ATextarea'
+
+// const Wrapper = styled.div`
+//   display: flex;
+//   justify-content: center;
+//   align-items: center;
+//   height: 200vh;
+  
+// `
+
 
 const Wrapper = styled.div`
   display: flex;
   justify-content: center;
+  align-items: flex-start;  /* 항목들을 위쪽으로 정렬 */
+  height: 200vh; /* 화면 높이를 2배로 설정 (테스트 용도) */
+`
+const TitleWrapper = styled.div`
+  display: flex;
+  justify-content: space-between;
   align-items: center;
-  height: 100vh;
-  background-color: #f7f7fa;
+  width: 100%;
+  margin-bottom: 16px;  /* 아래쪽에 여백을 추가 */
 `
 
 const ContantWrap = styled.div`
@@ -23,7 +44,7 @@ const Title = styled.h1`
   -webkit-background-clip: text;
   text-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
   letter-spacing: 2px;
-  
+  width : 440%;
 `
 
 const Table = styled.table`
@@ -34,7 +55,7 @@ const Table = styled.table`
   box-shadow: 0px 2px 10px rgba(0, 0, 0, 0.1); /* 테이블에 부드러운 그림자 효과 */
   margin-top: 40px; /* 테이블과 캡션 사이의 간격 */
   position: relative; /* 캡션을 absolute로 위치시키기 위한 relative 설정 */
-  margin-top: 53px;
+  margin: 6% 0;
 `
 
 // caption을 좌측 상단에 배치하고, 테이블과 겹치지 않게 10px 위로 설정
@@ -50,65 +71,239 @@ const TableCaption = styled.caption`
 
 // 기본 셀 스타일 (td와 th에 모두 적용)
 const Cell = styled.td`
-  width: 300px;
+  width: 35%;
   height: 60px;
-  padding: 12px 15px;
   text-align: center;
-  border: 1px solid #bbb; /* 셀 테두리 색을 진한 회색으로 설정 */
-  border-radius: 4px; /* 셀 모서리를 둥글게 처리 */
   background-color: #fff; /* 셀 배경색을 하얀색으로 설정 */
   color: #000;
   font-size: 14px;
-  transition: background-color 0.3s ease; /* 부드러운 배경색 전환 효과 */
-  
-  &:hover {
-    background-color: #f0f0f0; /* 셀에 마우스를 올리면 배경색 변화 */
-  }
+  line-height: 2;
+  padding: 1% 0.5%;
+
+`
+
+const CellInput = styled.td`
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  width: 100%;
+  height: 60px;
+  text-align: center;
+  background-color: #fff; /* 셀 배경색을 하얀색으로 설정 */
+  color: #000;
+  font-size: 14px;
+  line-height: 2;
+  padding: 1% 0.5%;
+
 `
 
 // 특별 셀 스타일 (1열, 3열에 적용)
 const SpecialCell = styled(Cell)`
   width : 15%;
   background-color: #f9f9f9; /* 특별 셀 배경색 */
+  vertical-align: middle;
 `
 
+
+const MapCell = styled(Cell)`
+  width : 50%;
+  background-color: #f9f9f9; /* 특별 셀 배경색 */
+  vertical-align: middle;
+`
+const BtnCell = styled(Cell)`
+  text-align: start;
+  padding-left : 10px;
+`
+
+const ImgCell = styled(SpecialCell)`
+  width : 6.5% !important;
+  height : 200px !important;
+`
+
+
 const ProdRegistration = () => {
+
+
+  const arr = [{id: 1, label: '원룸'}, {id: 2, label: '오피스텔'}, {id: 3, label: '아파트'}, {id: 4, label: '빌라'}, {id: 5, label: '주택'}]
+  const arr2 = [{id: 1, label: '건물'}, {id: 2, label: '월세'}, {id: 3, label: '전세'}, {id: 4, label: '반전세'}]
+  
+  const arr3 = [
+    {id: 1, label: '원룸'},
+    {id: 2, label: '오피스텔'},
+    {id: 3, label: '아파트'},
+    {id: 4, label: '빌라'},
+    {id: 5, label: '주택'},
+    {id: 6, label: '원룸'},
+    {id: 7, label: '오피스텔'},
+    {id: 8, label: '아파트'},
+    {id: 9, label: '빌라'},
+    {id: 10, label: '주택'},
+    {id: 11, label: '원룸'},
+    {id: 12, label: '오피스텔'},
+    {id: 13, label: '아파트'},
+    {id: 14, label: '빌라'},
+    {id: 15, label: '주택'},
+    {id: 16, label: '원룸'},
+    {id: 17, label: '오피스텔'},
+    {id: 18, label: '아파트'},
+    {id: 19, label: '빌라'},
+    {id: 20, label: '주택'},
+    {id: 21, label: '원룸'}
+  ]
+  
+  const arr4 = [
+    { value: '1', text: '건물' },
+    { value: '2', text: '월세' },
+    { value: '3', text: '전세' },
+    { value: '4', text: '반전세' }
+  ]
+  const arr5 = [{id: 1, label: '즉시입주'}, {id: 2, label: '조절즉시'}, {id: 3, label: '날짜선택'}]
+  
   return (
     <>
       <Header />
       <Wrapper>
         <ContantWrap>
-          <Title>매물등록</Title>
+          <TitleWrapper>
+            <Title>매물등록</Title>  {/* 매물등록 제목 */}
+            <ASelector options={arr4} />  {/* ASelector 컴포넌트 */}
+          </TitleWrapper>
           <Table>
             {/* 테이블 제목을 좌측 상단에 표시 */}
             <TableCaption>매물정보</TableCaption>
-
             <tbody>
               <tr>
                 <SpecialCell>거래종류</SpecialCell>
-                <Cell>Cell 1-2</Cell>
+                <Cell>
+                  <ARadioButtonGroup items={arr}  />
+                </Cell>
                 <SpecialCell>거래방식</SpecialCell>
-                <Cell>Cell 1-4</Cell>
+                <Cell>
+                  <ARadioButtonGroup items={arr2}  />
+                </Cell>
               </tr>
               <tr>
                 <SpecialCell>매물명</SpecialCell>
                 <Cell>
-                    <AInput width='100%' />
+                    <AInput width='100%' placeholder='매물명'/>
                 </Cell>
                 <SpecialCell>세대호수</SpecialCell>
-                <Cell>Cell 2-4</Cell>
+                <Cell>
+                  <AInput width='100%' placeholder='세대호수'/>
+                </Cell>
               </tr>
               <tr>
                 <SpecialCell>현관비번</SpecialCell>
-                <Cell>Cell 3-2</Cell>
+                <Cell>
+                  <AInput width='100%' placeholder='현관비번'/>
+                </Cell>
                 <SpecialCell>연락처1</SpecialCell>
-                <Cell>Cell 3-4</Cell>
+                <Cell>
+                  <AInput width='100%' placeholder='연락처1'/>
+                </Cell>
               </tr>
               <tr>
                 <SpecialCell>세대비번</SpecialCell>
-                <Cell>Cell 4-2</Cell>
+                <Cell>
+                  <AInput width='100%' placeholder='세대비번'/>
+                </Cell>
                 <SpecialCell>연락처2</SpecialCell>
-                <Cell>Cell 4-4</Cell>
+                <Cell>
+                  <AInput width='100%'  placeholder='연락처2'/>
+                </Cell>
+              </tr>
+            </tbody>
+          </Table>
+
+          <Table>
+            {/* 테이블 제목을 좌측 상단에 표시 */}
+            <TableCaption>거래종류</TableCaption>
+            <tbody>
+              <tr>
+                <SpecialCell>보증금/월세(만원)</SpecialCell>
+                <CellInput>
+                <AInput width='48%' placeholder='보증금'/>
+                <AInput width='48%' placeholder='월세'/>
+                </CellInput>
+                <SpecialCell>방향/추천</SpecialCell>
+                <CellInput>
+                  <ASelector options={arr4} />
+                  <ASelector options={arr4} />
+                </CellInput>
+              </tr>
+              <tr>
+                <SpecialCell>방/욕실</SpecialCell>
+                <CellInput>
+                <ASelector options={arr4} />
+                <ASelector options={arr4} />
+                </CellInput>
+                <SpecialCell>입주정보</SpecialCell>
+                <Cell>
+                  <ARadioButtonGroup items={arr5}  />
+                </Cell>
+              </tr>
+              <tr>
+                <SpecialCell >특이사항</SpecialCell>
+                <Cell colSpan={3}>
+                <ACheckBoxGroup cols={6}  items={arr3} defaultValues = {arr3} />
+
+                </Cell>
+                
+              </tr>
+            </tbody>
+          </Table>
+
+          <Table>
+            {/* 테이블 제목을 좌측 상단에 표시 */}
+            <TableCaption>위치정보</TableCaption>
+            <tbody>
+              <tr>
+                <SpecialCell>주소찾기</SpecialCell>
+                <BtnCell>
+                  <AButton >주소찾기</AButton> 
+                </BtnCell>
+                <MapCell rowSpan={3}>주소 검색을 하시면 해당 위치가 지도에 표시됩니다.</MapCell>
+                
+              </tr>
+              <tr>
+                <SpecialCell>도로명주소</SpecialCell>
+                <Cell>
+                    <AInput width='100%' placeholder='도로명주소'/>
+                </Cell>
+                
+              </tr>
+              <tr>
+                <SpecialCell>지번주소</SpecialCell>
+                <Cell>
+                  <AInput width='100%' placeholder='지번주소'/>
+                </Cell>           
+              </tr>
+            </tbody>
+          </Table>
+
+          <Table>
+            {/* 테이블 제목을 좌측 상단에 표시 */}
+            <TableCaption>기타정보</TableCaption>
+            <tbody>
+              <tr>
+               
+                <Cell>
+                 <ATextarea width={'100%'}/>
+                </Cell>
+
+              </tr>
+            </tbody>
+          </Table>
+
+          <Table>
+            {/* 테이블 제목을 좌측 상단에 표시 */}
+            <TableCaption>매물사진</TableCaption>
+            <tbody>
+              <tr>
+                <ImgCell>매물사진</ImgCell>
+                <Cell>
+                </Cell>
+
               </tr>
             </tbody>
           </Table>

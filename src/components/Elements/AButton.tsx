@@ -6,15 +6,15 @@ const Button = styled.button<{ btnType?: string }>`
     border: none;
     height: 42px;
     display: inline-block;
-    padding: 8px 20px;
+    padding: 8px 30px;
     border-radius: 10px;
     box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
     text-decoration: none;
-    font-weight: 400;
+    font-weight: 600;
     font-size: 13px;
     transition: 0.25s;
     background-color: ${({ btnType }) =>
-        btnType === 'close' ? '#FBFBFB' : '#2f3545'};
+        btnType === 'close' ? '#FBFBFB' : '#5245cfde'};
     color: ${({ btnType }) => (btnType === 'close' ? '#000000' : '#ffffff')};
 
     &:hover {
