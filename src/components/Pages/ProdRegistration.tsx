@@ -221,6 +221,22 @@ const ProdRegistration = () => {
       setUploadedFiles((prevFiles) => prevFiles.filter((_, i) => i !== index))
     }
 
+    const [selectedValues, setSelectedValues] = useState({
+      admin: '',
+      direction: '',
+      recomm: '',
+      room: '',
+      bathroom: '',
+    })
+
+    // 공통 onChange 핸들러
+    const handleOptionChange = (key: string) => (option: { value: string; text: string }) => {
+      setSelectedValues(prevValues => ({
+        ...prevValues,
+        [key]: option.value, // 해당 key에 맞는 값을 업데이트
+      }))
+    }
+    
 
 
   return (
@@ -230,7 +246,7 @@ const ProdRegistration = () => {
         <ContantWrap>
           <TitleWrapper>
             <Title>매물등록</Title>  {/* 매물등록 제목 */}
-            <ASelector options={arr4} />  {/* ASelector 컴포넌트 */}
+            <ASelector options={arr4} value={selectedValues.admin} onChange={handleOptionChange('admin')}/>  
           </TitleWrapper>
           <Table>
             {/* 테이블 제목을 좌측 상단에 표시 */}
@@ -291,15 +307,15 @@ const ProdRegistration = () => {
                 </CellInput>
                 <SpecialCell>방향/추천</SpecialCell>
                 <CellInput>
-                  <ASelector options={arr4} />
-                  <ASelector options={arr4} />
+                  <ASelector options={arr4} value={selectedValues.direction} onChange={handleOptionChange('direction')}/>
+                  <ASelector options={arr4} value={selectedValues.recomm} onChange={handleOptionChange('recomm')}/>
                 </CellInput>
               </tr>
               <tr>
                 <SpecialCell>방/욕실</SpecialCell>
                 <CellInput>
-                <ASelector options={arr4} />
-                <ASelector options={arr4} />
+                <ASelector options={arr4} value={selectedValues.room} onChange={handleOptionChange('room')}/>
+                <ASelector options={arr4} value={selectedValues.bathroom} onChange={handleOptionChange('bathroom')}/>
                 </CellInput>
                 <SpecialCell>입주정보</SpecialCell>
                 <Cell>
@@ -309,7 +325,7 @@ const ProdRegistration = () => {
               <tr>
                 <SpecialCell >특이사항</SpecialCell>
                 <Cell colSpan={3}>
-                <ACheckBoxGroup cols={6}  items={arr3} defaultValues = {arr3} />
+                <ACheckBoxGroup cols={6}  items={arr3} />
 
                 </Cell>
                 

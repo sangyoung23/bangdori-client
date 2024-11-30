@@ -220,6 +220,19 @@ const BarRegistration = () => {
     }
 
 
+    const [selectedValues, setSelectedValues] = useState({
+        admin: ''
+      })
+  
+      // 공통 onChange 핸들러
+      const handleOptionChange = (key: string) => (option: { value: string; text: string }) => {
+        setSelectedValues(prevValues => ({
+          ...prevValues,
+          [key]: option.value, // 해당 key에 맞는 값을 업데이트
+        }))
+      }
+
+
   return (
     <>
       <Header />
@@ -227,8 +240,8 @@ const BarRegistration = () => {
         <ContantWrap>
           <TitleWrapper>
             <Title>매매등록</Title>  {/* 매물등록 제목 */}
-            <ASelector options={arr4} />  {/* ASelector 컴포넌트 */}
-          </TitleWrapper>
+            <ASelector options={arr4} value={selectedValues.admin} onChange={handleOptionChange('admin')}/>  
+            </TitleWrapper>
           <Table>
             {/* 테이블 제목을 좌측 상단에 표시 */}
             <TableCaption>매물정보</TableCaption>

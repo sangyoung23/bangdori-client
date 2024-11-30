@@ -235,6 +235,21 @@ const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     setUploadedFiles((prevFiles) => prevFiles.filter((_, i) => i !== index))
   }
 
+
+  const [selectedValues, setSelectedValues] = useState({
+    admin: '',
+    premiumFee : ''
+  })
+
+  // 공통 onChange 핸들러
+  const handleOptionChange = (key: string) => (option: { value: string; text: string }) => {
+    setSelectedValues(prevValues => ({
+      ...prevValues,
+      [key]: option.value, // 해당 key에 맞는 값을 업데이트
+    }))
+  }
+
+
   return (
     <>
       <Header />
@@ -242,7 +257,7 @@ const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
         <ContantWrap>
           <TitleWrapper>
             <Title>임대등록</Title> 
-            <ASelector options={arr4} />  {/* ASelector 컴포넌트 */}
+            <ASelector options={arr4} value={selectedValues.admin} onChange={handleOptionChange('admin')}/>  
           </TitleWrapper>
           <Table>
             {/* 테이블 제목을 좌측 상단에 표시 */}
@@ -304,7 +319,7 @@ const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
                 <SpecialCell>권리금(만원)</SpecialCell>
                 <CellInput2>
                     <AInput width='40%' placeholder='권리금'/>
-                    <ASelector options={arr4} />
+                    <ASelector options={arr4} value={selectedValues.premiumFee} onChange={handleOptionChange('premiumFee')}/>  
                 </CellInput2>
               </tr>
 
