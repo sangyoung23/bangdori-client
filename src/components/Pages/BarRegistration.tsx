@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { ChangeEvent, useState } from 'react'
 import styled from '@emotion/styled'
 import Header from 'components/Elements/Header'
 import AInput from 'components/Elements/AInput'
@@ -121,6 +121,51 @@ const ImgCell = styled(SpecialCell)`
 `
 
 
+// 업로드된 이미지들을 슬라이드로 관리할 컨테이너
+const ImageContainer = styled.div`
+  display: inline-flex;
+  gap: 10px;
+  width: 100%;
+  padding: 5px 0;
+   max-width: 100%; 
+   flex-direction: row;
+    flex-wrap: wrap;
+`
+
+const ImageWrapper = styled.div`
+  display: inline-block;
+  height: 100px;
+  width: 100px;
+  background-color: #ddd;
+  border-radius: 5px;
+  overflow: hidden;
+  position: relative;
+`
+
+const ImagePreview = styled.img`
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+`
+
+const RemoveButton = styled.button`
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  background: #ff0000;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+  font-size: 14px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+`
+
+
 const BarRegistration = () => {
 
 
@@ -159,6 +204,22 @@ const BarRegistration = () => {
   ]
   const arr5 = [{id: 1, label: '즉시입주'}, {id: 2, label: '조절즉시'}, {id: 3, label: '날짜선택'}]
   
+
+  const [uploadedFiles, setUploadedFiles] = useState<File[]>([])
+
+  
+  // 파일 업로드 핸들러
+  const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
+      const files = Array.from(e.target.files || [])
+      setUploadedFiles((prevFiles) => [...prevFiles, ...files]) // 기존 파일 뒤에 추가
+    }
+  
+    // 이미지 삭제 핸들러
+    const handleRemoveImage = (index: number) => {
+      setUploadedFiles((prevFiles) => prevFiles.filter((_, i) => i !== index))
+    }
+
+
   return (
     <>
       <Header />
@@ -288,11 +349,36 @@ const BarRegistration = () => {
               <tr>
                 <ImgCell>매물사진</ImgCell>
                 <Cell>
+                <input
+                  type="file"
+                  id="fileUpload"
+                  multiple
+                  accept="image/*"
+                  onChange={handleFileChange}
+                  style={{ display: 'flex' }} // input을 숨김
+                />
+
+                {/* <ImgCell colSpan={3}> */}
+                    {/* 이미지 미리보기 및 삭제 버튼 */}
+                    <ImageContainer id="imageContainer">
+                    {uploadedFiles.length > 0 &&
+                        uploadedFiles.map((file, index) => (
+                        <ImageWrapper key={index}>
+                            <ImagePreview src={URL.createObjectURL(file)} alt="Uploaded" />
+                            <RemoveButton onClick={() => handleRemoveImage(index)}>X</RemoveButton>
+                        </ImageWrapper>
+                        ))}
+                    </ImageContainer>
+                   
+                {/* </ImgCell> */}
                 </Cell>
 
               </tr>
             </tbody>
           </Table>
+          <div style={{textAlign:'center'}}>
+          <AButton >저장하기</AButton> 
+          </div>
         </ContantWrap>
       </Wrapper>
     </>
