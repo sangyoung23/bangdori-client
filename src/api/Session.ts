@@ -4,7 +4,8 @@ export const useSession = () => {
     }
 
     const getSession = (key: string) => {
-        sessionStorage.getItem(key)
+        const commItems = sessionStorage.getItem(key)
+        return commItems ? JSON.parse(commItems) : null
     }
 
     return { setSession, getSession }

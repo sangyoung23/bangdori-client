@@ -48,19 +48,33 @@ interface DataType {
     successful: boolean
 }
 
+const mapCommCodeToSelectOptions = (
+    codeList: ResultListType[],
+): SelectObjectType[] =>
+    codeList.map(item => ({
+        text: item.cdNm,
+        value: item.dtlCd,
+    }))
+
+const COMM_CODE_TYPES = [
+    'PR001',
+    'PR002',
+    'PR003',
+    'PR004',
+    'PR005',
+    'PR006',
+    'PR007',
+    'PR008',
+] as const
+
 function Home() {
-    const [codeItems001, setCodeItems001] = useState<SelectObjectType[]>([])
-    const [codeItems002, setCodeItems002] = useState<SelectObjectType[]>([])
-    const [codeItems003, setCodeItems003] = useState<SelectObjectType[]>([])
-    const [codeItems004, setCodeItems004] = useState<SelectObjectType[]>([])
-    const [codeItems005, setCodeItems005] = useState<SelectObjectType[]>([])
-    const [codeItems006, setCodeItems006] = useState<SelectObjectType[]>([])
-    const [codeItems007, setCodeItems007] = useState<SelectObjectType[]>([])
-    const [codeItems008, setCodeItems008] = useState<SelectObjectType[]>([])
+    const [codeItems, setCodeItems] = useState<
+        Record<string, SelectObjectType[]>
+    >({})
     const [rowData, setRowData] = useState<DataType[]>([])
 
     const { get } = useAxios()
-    const { setSession } = useSession()
+    const { setSession, getSession } = useSession()
 
     useEffect(() => {
         fetch('https://www.ag-grid.com/example-assets/space-mission-data.json')
@@ -71,56 +85,21 @@ function Home() {
             const response = await get<ResultType>('/api/comm/code/commCodes')
 
             if (response.valid && response.result) {
+                // 세션에 저장
                 setSession(response.result.LIST)
 
-                setCodeItems001(
-                    response.result.LIST['PR001'].map(item => ({
-                        text: item.cdNm,
-                        value: item.dtlCd,
-                    })),
+                // 한 번에 모든 코드 처리
+                const processedCodeItems = COMM_CODE_TYPES.reduce(
+                    (acc, codeType) => {
+                        acc[codeType] = mapCommCodeToSelectOptions(
+                            getSession('commCodes')[codeType],
+                        )
+                        return acc
+                    },
+                    {} as Record<string, SelectObjectType[]>,
                 )
-                setCodeItems002(
-                    response.result.LIST['PR002'].map(item => ({
-                        text: item.cdNm,
-                        value: item.dtlCd,
-                    })),
-                )
-                setCodeItems003(
-                    response.result.LIST['PR003'].map(item => ({
-                        text: item.cdNm,
-                        value: item.dtlCd,
-                    })),
-                )
-                setCodeItems004(
-                    response.result.LIST['PR004'].map(item => ({
-                        text: item.cdNm,
-                        value: item.dtlCd,
-                    })),
-                )
-                setCodeItems005(
-                    response.result.LIST['PR005'].map(item => ({
-                        text: item.cdNm,
-                        value: item.dtlCd,
-                    })),
-                )
-                setCodeItems006(
-                    response.result.LIST['PR006'].map(item => ({
-                        text: item.cdNm,
-                        value: item.dtlCd,
-                    })),
-                )
-                setCodeItems007(
-                    response.result.LIST['PR007'].map(item => ({
-                        text: item.cdNm,
-                        value: item.dtlCd,
-                    })),
-                )
-                setCodeItems008(
-                    response.result.LIST['PR008'].map(item => ({
-                        text: item.cdNm,
-                        value: item.dtlCd,
-                    })),
-                )
+
+                setCodeItems(processedCodeItems)
             }
         }
         getCommCode()
@@ -166,44 +145,27 @@ function Home() {
         <div>
             <Header />
             <CommDiv>
-                <ACheckSelector
-                    options={codeItems001}
-                    placeholder="거래종류"
-                    mr="10px"
-                />
-                <ACheckSelector
-                    options={codeItems002}
-                    placeholder="거래방식"
-                    mr="10px"
-                />
-                <ACheckSelector
-                    options={codeItems003}
-                    placeholder="방수"
-                    mr="10px"
-                />
-                <ACheckSelector
-                    options={codeItems004}
-                    placeholder="욕실수"
-                    mr="10px"
-                />
-                {/* <AInputRange /> */}
-                {/* <AInputRange /> */}
-                <ACheckSelector
-                    options={codeItems005}
-                    placeholder="방향"
-                    mr="10px"
-                />
-                <ACheckSelector
-                    options={codeItems006}
-                    placeholder="입주일"
-                    mr="10px"
-                />
-                <ACheckSelector
-                    options={codeItems007}
-                    placeholder="방향"
-                    mr="10px"
-                />
-                <ACheckSelector options={codeItems008} placeholder="추가옵션" />
+                {COMM_CODE_TYPES.map((codeType, index) => {
+                    const placeholderMap = {
+                        PR001: '거래종류',
+                        PR002: '거래방식',
+                        PR003: '방수',
+                        PR004: '욕실수',
+                        PR005: '방향',
+                        PR006: '입주일',
+                        PR007: '방향',
+                        PR008: '추가옵션',
+                    }
+
+                    return (
+                        <ACheckSelector
+                            key={codeType}
+                            options={codeItems[codeType] || []}
+                            placeholder={placeholderMap[codeType]}
+                            mr="10px"
+                        />
+                    )
+                })}
             </CommDiv>
             <Grid items={rowData} columns={headers} />
         </div>
