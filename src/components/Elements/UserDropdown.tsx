@@ -40,6 +40,7 @@ const DropdownMenu = styled.div<{ isOpen: boolean }>`
     transform: ${props =>
         props.isOpen ? 'translateY(0)' : 'translateY(-10px)'};
     transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+    z-index: 9999;
 `
 
 const DropdownItem = styled.div`

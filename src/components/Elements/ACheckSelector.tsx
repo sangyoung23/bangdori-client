@@ -2,10 +2,11 @@ import styled from '@emotion/styled'
 import React, { useState, useRef, useEffect } from 'react'
 import { SelectObjectType } from 'types/select'
 
-const SelectContainer = styled.div`
+const SelectContainer = styled.div<{ mr?: string }>`
     position: relative;
     width: 150px;
     user-select: none;
+    margin-right: ${props => props.mr || '0px'};
 `
 
 const SelectButton = styled.div`
@@ -82,12 +83,14 @@ interface MultiSelectProps {
     options: SelectObjectType[]
     onChange?: (selectedItems: string[]) => void
     placeholder?: string
+    mr?: string
 }
 
 const ACheckSelector: React.FC<MultiSelectProps> = ({
     options,
     onChange,
     placeholder = '선택해주세요',
+    mr,
 }) => {
     const [isOpen, setIsOpen] = useState(false)
     const [selectedItems, setSelectedItems] = useState<string[]>([])
@@ -127,7 +130,7 @@ const ACheckSelector: React.FC<MultiSelectProps> = ({
     }
 
     return (
-        <SelectContainer ref={containerRef}>
+        <SelectContainer ref={containerRef} mr={mr}>
             <SelectButton onClick={() => setIsOpen(!isOpen)} isOpen={isOpen}>
                 {getDisplayText()}
             </SelectButton>

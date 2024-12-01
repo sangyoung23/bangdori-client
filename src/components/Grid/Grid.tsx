@@ -49,7 +49,7 @@ const Grid: React.FC<PropsType> = ({
     return (
         <div
             className={'ag-theme-quartz'}
-            style={{ width: '100%', height: '100vh' }}
+            style={{ width: '100%', height: '100vh', padding: '40px' }}
         >
             <AgGridReact
                 rowData={items}
