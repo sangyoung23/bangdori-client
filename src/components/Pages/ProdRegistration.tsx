@@ -1,4 +1,6 @@
-import React, { ChangeEvent, useState } from 'react'
+import React, { ChangeEvent, useState ,useEffect} from 'react'
+import { useAxios } from 'api/Axios'
+import { useSession } from 'api/Session'
 import styled from '@emotion/styled'
 import Header from 'components/Elements/Header'
 import AInput from 'components/Elements/AInput'
@@ -8,15 +10,8 @@ import ACheckSelector from 'components/Elements/ACheckSelector'
 import AButton from 'components/Elements/AButton'
 import ARadioButtonGroup from 'components/Elements/ARadioButtonGroup'
 import ATextarea from 'components/Elements/ATextarea'
-
-// const Wrapper = styled.div`
-//   display: flex;
-//   justify-content: center;
-//   align-items: center;
-//   height: 200vh;
-  
-// `
-
+import { SelectObjectType } from 'types/select'
+import Loader from 'components/Elements/Loader'
 
 const Wrapper = styled.div`
   display: flex;
@@ -99,7 +94,7 @@ const CellInput = styled.td`
 
 // 특별 셀 스타일 (1열, 3열에 적용)
 const SpecialCell = styled(Cell)`
-  width : 15%;
+  width : 14%;
   background-color: #f9f9f9; /* 특별 셀 배경색 */
   vertical-align: middle;
 `
@@ -169,44 +164,84 @@ const RemoveButton = styled.button`
 
 
 
-const ProdRegistration = () => {
+
+interface ResultType {
+  LIST: {
+    [key: string]: ResultListType[]
+  }
+}
 
 
-  const arr = [{id: 1, label: '원룸'}, {id: 2, label: '오피스텔'}, {id: 3, label: '아파트'}, {id: 4, label: '빌라'}, {id: 5, label: '주택'}]
-  const arr2 = [{id: 1, label: '건물'}, {id: 2, label: '월세'}, {id: 3, label: '전세'}, {id: 4, label: '반전세'}]
+interface ResultListType {
+  seqNo: string
+  commCd: string
+  dtlCd: string
+  cdNm: string
+  ord: string
+  useYn: string
+}
+
+const mapCommCodeToSelectOptions = (
+  codeList: ResultListType[],
+): SelectObjectType[] =>
+  codeList.map(item => ({
+    text: item.cdNm,
+    value: item.dtlCd,
+  }))
   
-  const arr3 = [
-    {id: 1, label: '원룸'},
-    {id: 2, label: '오피스텔'},
-    {id: 3, label: '아파트'},
-    {id: 4, label: '빌라'},
-    {id: 5, label: '주택'},
-    {id: 6, label: '원룸'},
-    {id: 7, label: '오피스텔'},
-    {id: 8, label: '아파트'},
-    {id: 9, label: '빌라'},
-    {id: 10, label: '주택'},
-    {id: 11, label: '원룸'},
-    {id: 12, label: '오피스텔'},
-    {id: 13, label: '아파트'},
-    {id: 14, label: '빌라'},
-    {id: 15, label: '주택'},
-    {id: 16, label: '원룸'},
-    {id: 17, label: '오피스텔'},
-    {id: 18, label: '아파트'},
-    {id: 19, label: '빌라'},
-    {id: 20, label: '주택'},
-    {id: 21, label: '원룸'}
-  ]
+  const COMM_CODE_TYPES = [
+    'PR001',//거래종류
+    'PR002',//거래방식
+    'PR003',
+    'PR004',
+    'PR005',
+    'PR006',
+    'PR007',
+    'PR008',
+  ] as const
   
-  const arr4 = [
-    { value: '1', text: '건물' },
-    { value: '2', text: '월세' },
-    { value: '3', text: '전세' },
-    { value: '4', text: '반전세' }
-  ]
-  const arr5 = [{id: 1, label: '즉시입주'}, {id: 2, label: '조절즉시'}, {id: 3, label: '날짜선택'}]
-  
+  const ProdRegistration = () => {
+    
+    const [codeItems, setCodeItems] = useState<
+    Record<string, SelectObjectType[]>
+    >({})
+    const [flag, setFlag] = useState(false)
+    
+    const { setSession, getSession } = useSession()
+
+    useEffect(() => {
+      
+      
+      async function getCommCode() {
+        // 한 번에 모든 코드 처리
+        const commCodes = getSession('commCodes')
+        
+        const processedCodeItems = COMM_CODE_TYPES.reduce(
+          (acc, codeType) => {
+            acc[codeType] = mapCommCodeToSelectOptions(
+              getSession('commCodes')[codeType],
+            )
+            return acc
+          },
+          {} as Record<string, SelectObjectType[]>,
+        )
+        
+        processedCodeItems['PR001'] = processedCodeItems['PR001'].filter((item) => {
+          return !['60', '70', '80'].includes(item.value)
+        })
+
+        processedCodeItems['PR002'] = processedCodeItems['PR002'].filter((item) => {
+          return ![ '50','60'].includes(item.value)
+        })
+        
+        setCodeItems(processedCodeItems)
+        setFlag(true)
+      }
+      getCommCode()
+    }, [])
+    
+    
+    
   const [uploadedFiles, setUploadedFiles] = useState<File[]>([])
 
   
@@ -236,179 +271,182 @@ const ProdRegistration = () => {
         [key]: option.value, // 해당 key에 맞는 값을 업데이트
       }))
     }
-    
-
 
   return (
-    <>
-      <Header />
-      <Wrapper>
-        <ContantWrap>
-          <TitleWrapper>
-            <Title>매물등록</Title>  {/* 매물등록 제목 */}
-            <ASelector options={arr4} value={selectedValues.admin} onChange={handleOptionChange('admin')}/>  
-          </TitleWrapper>
-          <Table>
-            {/* 테이블 제목을 좌측 상단에 표시 */}
-            <TableCaption>매물정보</TableCaption>
-            <tbody>
-              <tr>
-                <SpecialCell>거래종류</SpecialCell>
-                <Cell>
-                  <ARadioButtonGroup items={arr}  />
-                </Cell>
-                <SpecialCell>거래방식</SpecialCell>
-                <Cell>
-                  <ARadioButtonGroup items={arr2}  />
-                </Cell>
-              </tr>
-              <tr>
-                <SpecialCell>매물명</SpecialCell>
-                <Cell>
-                    <AInput width='100%' placeholder='매물명'/>
-                </Cell>
-                <SpecialCell>세대호수</SpecialCell>
-                <Cell>
-                  <AInput width='100%' placeholder='세대호수'/>
-                </Cell>
-              </tr>
-              <tr>
-                <SpecialCell>현관비번</SpecialCell>
-                <Cell>
-                  <AInput width='100%' placeholder='현관비번'/>
-                </Cell>
-                <SpecialCell>연락처1</SpecialCell>
-                <Cell>
-                  <AInput width='100%' placeholder='연락처1'/>
-                </Cell>
-              </tr>
-              <tr>
-                <SpecialCell>세대비번</SpecialCell>
-                <Cell>
-                  <AInput width='100%' placeholder='세대비번'/>
-                </Cell>
-                <SpecialCell>연락처2</SpecialCell>
-                <Cell>
-                  <AInput width='100%'  placeholder='연락처2'/>
-                </Cell>
-              </tr>
-            </tbody>
-          </Table>
-
-          <Table>
-            {/* 테이블 제목을 좌측 상단에 표시 */}
-            <TableCaption>거래종류</TableCaption>
-            <tbody>
-              <tr>
-                <SpecialCell>보증금/월세(만원)</SpecialCell>
-                <CellInput>
-                <AInput width='48%' placeholder='보증금'/>
-                <AInput width='48%' placeholder='월세'/>
-                </CellInput>
-                <SpecialCell>방향/추천</SpecialCell>
-                <CellInput>
-                  <ASelector options={arr4} value={selectedValues.direction} onChange={handleOptionChange('direction')}/>
-                  <ASelector options={arr4} value={selectedValues.recomm} onChange={handleOptionChange('recomm')}/>
-                </CellInput>
-              </tr>
-              <tr>
-                <SpecialCell>방/욕실</SpecialCell>
-                <CellInput>
-                <ASelector options={arr4} value={selectedValues.room} onChange={handleOptionChange('room')}/>
-                <ASelector options={arr4} value={selectedValues.bathroom} onChange={handleOptionChange('bathroom')}/>
-                </CellInput>
-                <SpecialCell>입주정보</SpecialCell>
-                <Cell>
-                  <ARadioButtonGroup items={arr5}  />
-                </Cell>
-              </tr>
-              <tr>
-                <SpecialCell >특이사항</SpecialCell>
-                <Cell colSpan={3}>
-                <ACheckBoxGroup cols={6}  items={arr3} />
-
-                </Cell>
+    
+      <>
+      {flag ?( <>
+        <Header />
+        <Wrapper>
+          <ContantWrap>
+            <TitleWrapper>
+              <Title>매물등록</Title>  {/* 매물등록 제목 */}
+              <ASelector options={codeItems['PR001']} value={selectedValues.admin} onChange={handleOptionChange('admin')}/>  
+            </TitleWrapper>
+            <Table>
+              {/* 테이블 제목을 좌측 상단에 표시 */}
+              <TableCaption>매물정보</TableCaption>
+              <tbody>
                 
-              </tr>
-            </tbody>
-          </Table>
-
-          <Table>
-            {/* 테이블 제목을 좌측 상단에 표시 */}
-            <TableCaption>위치정보</TableCaption>
-            <tbody>
-              <tr>
-                <SpecialCell>주소찾기</SpecialCell>
-                <BtnCell>
-                  <AButton >주소찾기</AButton> 
-                </BtnCell>
-                <MapCell rowSpan={3}>주소 검색을 하시면 해당 위치가 지도에 표시됩니다.</MapCell>
-                
-              </tr>
-              <tr>
-                <SpecialCell>도로명주소</SpecialCell>
-                <Cell>
-                    <AInput width='100%' placeholder='도로명주소'/>
-                </Cell>
-                
-              </tr>
-              <tr>
-                <SpecialCell>지번주소</SpecialCell>
-                <Cell>
-                  <AInput width='100%' placeholder='지번주소'/>
-                </Cell>           
-              </tr>
-            </tbody>
-          </Table>
-
-          <Table>
-            {/* 테이블 제목을 좌측 상단에 표시 */}
-            <TableCaption>기타정보</TableCaption>
-            <tbody>
-              <tr>
-               
-                <Cell>
-                 <ATextarea width={'100%'}/>
-                </Cell>
-
-              </tr>
-            </tbody>
-          </Table>
-
-          <Table>
-            {/* 테이블 제목을 좌측 상단에 표시 */}
-            <TableCaption>매물사진</TableCaption>
-            <tbody>
-              <tr>
-                <ImgCell>매물사진</ImgCell>
-                <Cell>
-                <input
-                  type="file"
-                  id="fileUpload"
-                  multiple
-                  accept="image/*"
-                  onChange={handleFileChange}
-                  style={{ display: 'flex' }} // input을 숨김
-                />
-                  <ImageContainer id="imageContainer">
-                  {uploadedFiles.length > 0 &&
-                      uploadedFiles.map((file, index) => (
-                      <ImageWrapper key={index}>
-                          <ImagePreview src={URL.createObjectURL(file)} alt="Uploaded" />
-                          <RemoveButton onClick={() => handleRemoveImage(index)}>X</RemoveButton>
-                      </ImageWrapper>
-                      ))}
-                  </ImageContainer>
-                </Cell>
-              </tr>
-            </tbody>
-          </Table>
-          <div style={{textAlign:'center'}}>
-          <AButton >저장하기</AButton> 
-          </div>
-        </ContantWrap>
-      </Wrapper>
-    </>
+                <tr>
+                  <SpecialCell>거래종류</SpecialCell>
+                  <Cell>
+                    <ARadioButtonGroup items={codeItems['PR001']}  />
+                  </Cell>
+                  <SpecialCell>거래방식</SpecialCell>
+                  <Cell>
+                    <ARadioButtonGroup items={codeItems['PR002']}  />
+                  </Cell>
+                </tr>
+                <tr>
+                  <SpecialCell>매물명</SpecialCell>
+                  <Cell>
+                      <AInput width='100%' placeholder='매물명'/>
+                  </Cell>
+                  <SpecialCell>세대호수</SpecialCell>
+                  <Cell>
+                    <AInput width='100%' placeholder='세대호수'/>
+                  </Cell>
+                </tr>
+                <tr>
+                  <SpecialCell>현관비번</SpecialCell>
+                  <Cell>
+                    <AInput width='100%' placeholder='현관비번'/>
+                  </Cell>
+                  <SpecialCell>연락처1</SpecialCell>
+                  <Cell>
+                    <AInput width='100%' placeholder='연락처1'/>
+                  </Cell>
+                </tr>
+                <tr>
+                  <SpecialCell>세대비번</SpecialCell>
+                  <Cell>
+                    <AInput width='100%' placeholder='세대비번'/>
+                  </Cell>
+                  <SpecialCell>연락처2</SpecialCell>
+                  <Cell>
+                    <AInput width='100%'  placeholder='연락처2'/>
+                  </Cell>
+                </tr>
+              </tbody>
+            </Table>
+  
+            <Table>
+              {/* 테이블 제목을 좌측 상단에 표시 */}
+              <TableCaption>거래종류</TableCaption>
+              <tbody>
+                <tr>
+                  <SpecialCell>보증금/월세(만원)</SpecialCell>
+                  <CellInput>
+                  <AInput width='48%' placeholder='보증금'/>
+                  <AInput width='48%' placeholder='월세'/>
+                  </CellInput>
+                  <SpecialCell>방향/추천</SpecialCell>
+                  <CellInput>
+                    <ASelector options={codeItems['PR005']} placeholder = {'방향'} value={selectedValues.direction} onChange={handleOptionChange('direction')}/>
+                    <ASelector options={codeItems['PR007']} placeholder = {'추천'} value={selectedValues.recomm} onChange={handleOptionChange('recomm')}/>
+                  </CellInput>
+                </tr>
+                <tr>
+                  <SpecialCell>방/욕실</SpecialCell>
+                  <CellInput>
+                  <ASelector options={codeItems['PR003']} placeholder = {'방 수'} value={selectedValues.room} onChange={handleOptionChange('room')}/>
+                  <ASelector options={codeItems['PR004']} placeholder = {'욕실 수'} value={selectedValues.bathroom} onChange={handleOptionChange('bathroom')}/>
+                  </CellInput>
+                  <SpecialCell>입주정보</SpecialCell>
+                  <Cell>
+                    <ARadioButtonGroup items={codeItems['PR006']}  />
+                  </Cell>
+                </tr>
+                <tr>
+                  <SpecialCell >특이사항</SpecialCell>
+                  <Cell colSpan={3}>
+                  <ACheckBoxGroup cols={6}  items={codeItems['PR008']} />
+                  </Cell>
+                </tr>
+              </tbody>
+            </Table>
+  
+            <Table>
+              {/* 테이블 제목을 좌측 상단에 표시 */}
+              <TableCaption>위치정보</TableCaption>
+              <tbody>
+                <tr>
+                  <SpecialCell>주소찾기</SpecialCell>
+                  <BtnCell>
+                    <AButton >주소찾기</AButton> 
+                  </BtnCell>
+                  <MapCell rowSpan={3}>주소 검색을 하시면 해당 위치가 지도에 표시됩니다.</MapCell>
+                  
+                </tr>
+                <tr>
+                  <SpecialCell>도로명주소</SpecialCell>
+                  <Cell>
+                      <AInput width='100%' placeholder='도로명주소'/>
+                  </Cell>
+                  
+                </tr>
+                <tr>
+                  <SpecialCell>지번주소</SpecialCell>
+                  <Cell>
+                    <AInput width='100%' placeholder='지번주소'/>
+                  </Cell>           
+                </tr>
+              </tbody>
+            </Table>
+  
+            <Table>
+              {/* 테이블 제목을 좌측 상단에 표시 */}
+              <TableCaption>기타정보</TableCaption>
+              <tbody>
+                <tr>
+                 
+                  <Cell>
+                   <ATextarea width={'100%'}/>
+                  </Cell>
+  
+                </tr>
+              </tbody>
+            </Table>
+  
+            <Table>
+              {/* 테이블 제목을 좌측 상단에 표시 */}
+              <TableCaption>매물사진</TableCaption>
+              <tbody>
+                <tr>
+                  <ImgCell>매물사진</ImgCell>
+                  <Cell>
+                  <input
+                    type="file"
+                    id="fileUpload"
+                    multiple
+                    accept="image/*"
+                    onChange={handleFileChange}
+                    style={{ display: 'flex' }} // input을 숨김
+                  />
+                    <ImageContainer id="imageContainer">
+                    {uploadedFiles.length > 0 &&
+                        uploadedFiles.map((file, index) => (
+                        <ImageWrapper key={index}>
+                            <ImagePreview src={URL.createObjectURL(file)} alt="Uploaded" />
+                            <RemoveButton onClick={() => handleRemoveImage(index)}>X</RemoveButton>
+                        </ImageWrapper>
+                        ))}
+                    </ImageContainer>
+                  </Cell>
+                </tr>
+              </tbody>
+            </Table>
+            <div style={{textAlign:'center'}}>
+            <AButton >저장하기</AButton> 
+            </div>
+          </ContantWrap>
+        </Wrapper>
+        </>) 
+        : 
+        (<Loader />)}
+        </>
+    
   )
 }
 

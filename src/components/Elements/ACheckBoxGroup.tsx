@@ -2,16 +2,12 @@ import React, { useState } from 'react'
 import styled from '@emotion/styled'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faCheck } from '@fortawesome/free-solid-svg-icons'
-
-interface CheckData {
-    id: number
-    label: string
-}
+import { SelectObjectType } from 'types/select'
 
 interface ACheckBoxGroupProps {
-    items: CheckData[]
+    items: SelectObjectType[]
     // 초기 선택 값
-    defaultValues?: CheckData[]
+    defaultValues?: SelectObjectType[]
     // 아이템 갯수에 맞게 설정 해주면 됨
     cols?: number
     w?: string
@@ -23,7 +19,7 @@ interface ACheckBoxGroupProps {
     disabled?: boolean
     showRadio?: boolean
     designAlign?: string
-    onChange?: (selectedItems: CheckData[]) => void // 선택 변경 시 실행
+    onChange?: (selectedItems: SelectObjectType[]) => void // 선택 변경 시 실행
 }
 
 // Styled Components
@@ -93,7 +89,7 @@ const ACheckBoxGroup: React.FC<ACheckBoxGroupProps> = ({
     onChange,
 }) => {
     const [selectedValues, setSelectedValues] =
-        useState<CheckData[]>(defaultValues)
+        useState<SelectObjectType[]>(defaultValues)
 
     const flex = cols
         ? `0 0 calc((100% - ${cols - 1} * 2px) / ${cols})`
@@ -118,17 +114,17 @@ const ACheckBoxGroup: React.FC<ACheckBoxGroupProps> = ({
         return index >= lastRowStartIndex
     }
 
-    const handleClick = (id: number) => {
+    const handleClick = (value: string) => {
         if (disabled) return
 
         // 클릭한 항목의 객체 찾기
-        const clickedItem = items.find(item => item.id === id)
+        const clickedItem = items.find(item => item.value === value)
         if (!clickedItem) return
 
         // 선택된 객체 리스트 업데이트
-        const isSelected = selectedValues.some(value => value.id === id)
+        const isSelected = selectedValues.some(item => item.value === value)
         const updatedValues = isSelected
-            ? selectedValues.filter(value => value.id !== id) // 선택 해제
+            ? selectedValues.filter(item => item.value !== value) // 선택 해제
             : [...selectedValues, clickedItem] // 선택 추가
 
         setSelectedValues(updatedValues)
@@ -141,8 +137,8 @@ const ACheckBoxGroup: React.FC<ACheckBoxGroupProps> = ({
         <CheckBoxContainer w={w} designAlign={designAlign}>
             {items.map((item, index) => (
                 <CheckBoxItem
-                    key={item.id}
-                    onClick={() => handleClick(item.id)}
+                    key={item.value}
+                    onClick={() => handleClick(item.value)}
                     designBorder={designBorder}
                     bg={bg}
                     flex={flex}
@@ -154,17 +150,17 @@ const ACheckBoxGroup: React.FC<ACheckBoxGroupProps> = ({
                     isLastInRow={isLastInRow(index)} // 마지막 항목 체크
                     isLastRowItem={isLastRowItem(index)} // 마지막 행의 항목 체크
                 >
-                    {selectedValues.some(value => value.id === item.id) && (
+                    {selectedValues.some(item => item.value === item.value) && (
                         <FontAwesomeIcon
                             style={{ color: '#5047c1', marginRight: '5px' }}
                             icon={faCheck}
                         />
                     )}
                     {showRadio &&
-                        !selectedValues.some(value => value.id === item.id) && (
+                        !selectedValues.some(item => item.value === item.value) && (
                             <RadioIcon />
                         )}
-                    <span>{item.label}</span>
+                    <span>{item.text}</span>
                 </CheckBoxItem>
             ))}
         </CheckBoxContainer>

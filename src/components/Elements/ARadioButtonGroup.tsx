@@ -2,16 +2,12 @@ import React, { useState } from 'react'
 import styled from '@emotion/styled'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faCheck } from '@fortawesome/free-solid-svg-icons'
-
-interface RadioData {
-    id: number
-    label: string
-}
+import { SelectObjectType } from 'types/select'
 
 interface ARadioButtonGroupProps {
-    items: RadioData[]
+    items: SelectObjectType[]
     // 초기 선택 값
-    defaultValue?: RadioData
+    defaultValue?: SelectObjectType
     // 아이템 갯수에 맞게 설정 해주면 됨
     cols?: number
     w?: string
@@ -22,7 +18,8 @@ interface ARadioButtonGroupProps {
     borderRight?: string
     disabled?: boolean
     designAlign?: string
-    onChange?: (selectedItem: RadioData) => void // 선택 변경 시 실행
+    fontSize?: string
+    onChange?: (selectedItem: SelectObjectType) => void // 선택 변경 시 실행
 }
 
 // Styled Components
@@ -46,6 +43,7 @@ const RadioButtonItem = styled.div<{
     designBorderRight?: string
     borderRight?: string
     disabled?: boolean
+    fontSize?: string
 }>`
     border: ${({ designBorder }) => designBorder || 'none'};
     background: ${({ bg }) => bg || '#ffffff'};
@@ -58,7 +56,7 @@ const RadioButtonItem = styled.div<{
         designBorderRight || '1px solid #ccd2e1'};
     cursor: ${({ disabled }) => (disabled ? 'not-allowed' : 'pointer')};
     opacity: ${({ disabled }) => (disabled ? '0.5' : '1')};
-    font-size: 15px;
+    font-size: ${({ fontSize }) => fontSize || '1rem'}; 
     color: #000;
 
     &:last-child {
@@ -99,19 +97,20 @@ const ARadioButtonGroup: React.FC<ARadioButtonGroupProps> = ({
     borderRight = 'none',
     disabled = false,
     designAlign = 'center',
+    fontSize ='1rem',
     onChange,
 }) => {
-    const [selectedValue, setSelectedValue] = useState<RadioData | null>(defaultValue || null)
+    const [selectedValue, setSelectedValue] = useState<SelectObjectType | null>(defaultValue || null)
 
     const flex = cols
         ? `0 0 calc((100% - ${cols - 1} * 2px) / ${cols})`
         : '1 1 0'
 
-    const handleClick = (id: number) => {
+    const handleClick = (value: string) => {
         if (disabled) return
 
         // 클릭한 항목의 객체 찾기
-        const clickedItem = items.find(item => item.id === id)
+        const clickedItem = items.find(item => item.value === value)
         if (!clickedItem) return
 
         setSelectedValue(clickedItem)
@@ -119,13 +118,12 @@ const ARadioButtonGroup: React.FC<ARadioButtonGroupProps> = ({
             onChange(clickedItem)
         }
     }
-
     return (
         <RadioButtonContainer w={w} designAlign={designAlign}>
             {items.map(item => (
                 <RadioButtonItem
-                    key={item.id}
-                    onClick={() => handleClick(item.id)}
+                    key={item.value}
+                    onClick={() => handleClick(item.value)}
                     designBorder={designBorder}
                     bg={bg}
                     flex={flex}
@@ -134,9 +132,10 @@ const ARadioButtonGroup: React.FC<ARadioButtonGroupProps> = ({
                     designBorderRight={designBorderRight}
                     borderRight={borderRight}
                     disabled={disabled}
+                    fontSize={fontSize}
                 >
-                    <RadioIcon selected={selectedValue?.id === item.id} />
-                    <span>{item.label}</span>
+                    <RadioIcon selected={selectedValue?.value === item.value} />
+                    <span>{item.text}</span>
                 </RadioButtonItem>
             ))}
         </RadioButtonContainer>
