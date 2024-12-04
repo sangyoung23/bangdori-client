@@ -107,9 +107,7 @@ const AModal: React.FC<AModalProps> = ({ value, title, onClose, children }) => {
                         <ButtonGroup>
                             {/* 저장 api 연결 */}
                             <AButton>저장</AButton>
-                            <AButton btnType="close" onClick={closeModal}>
-                                닫기
-                            </AButton>
+                            <AButton onClick={closeModal}>닫기</AButton>
                         </ButtonGroup>
                     </ModalContainer>
                 </ModalOverlay>

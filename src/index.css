@@ -1,8 +1,19 @@
 @import 'pretendard/dist/web/static/pretendard.css';
 
+body {
+    font-family: 'Pretendard', sans-serif !important;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+.ag-theme-alpine,
+.ag-theme-balham,
+.ag-theme-quartz {
+    font-family: inherit !important;
+}
+
 * {
     margin: 0;
-    font-family: 'Pretendard', sans-serif !important;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
 }

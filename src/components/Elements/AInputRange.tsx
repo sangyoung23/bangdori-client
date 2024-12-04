@@ -6,7 +6,7 @@ interface RangeContainerProps {
 }
 
 const RangeContainer = styled.div<RangeContainerProps>`
-    width: ${({ width }) => width || '300px'};
+    width: ${({ width }) => width || '100%'};
     position: relative;
     padding: 10px 0;
 `
@@ -130,8 +130,8 @@ const AInputRange: React.FC<DualRangeProps> = ({
                 />
             </RangeContainer>
             <LabelContainer width={width}>
-                <span>최소 가격: {minValue.toLocaleString()}원</span>
-                <span>최대 가격: {maxValue.toLocaleString()}원</span>
+                <span>최소 가격: {minValue.toLocaleString()}만원</span>
+                <span>최대 가격: {maxValue.toLocaleString()}만원</span>
             </LabelContainer>
         </div>
     )

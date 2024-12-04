@@ -31,7 +31,7 @@ const EmptyDiv = styled.div`
 const Header = () => {
     const styles = {
         icon: {
-            marginRight: '7%',
+            paddingRight: '40px',
             color: 'blue',
             fontSize: '22px',
         },
@@ -40,7 +40,9 @@ const Header = () => {
     return (
         <NavBars>
             <EmptyDiv>
-                <FontAwesomeIcon style={styles.icon} icon={faHouse} />
+                <Link style={styles.link} to="/">
+                    <FontAwesomeIcon style={styles.icon} icon={faHouse} />
+                </Link>
                 <AInput
                     type="text"
                     iconType="search"

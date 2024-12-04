@@ -1,14 +1,15 @@
 // Theme
-import { ColDef, RowSelectionOptions } from 'ag-grid-community'
+import {
+    ColDef,
+    RowSelectionOptions,
+    SelectionChangedEvent,
+} from 'ag-grid-community'
 import { AgGridReact } from 'ag-grid-react'
 import React, { useMemo } from 'react'
-import agGridLocale from './agGrid.json'
+import { AG_GRID_LOCALE_KO } from './ag-grid-locale-kr'
 // 기본 스타일
 import 'ag-grid-community/styles/ag-grid.css'
 import 'ag-grid-community/styles/ag-theme-quartz.css'
-
-// agGrid 한글화 파일
-const AG_GRID_KO_LOCALE = agGridLocale
 
 interface PropsType {
     items: unknown[]
@@ -18,38 +19,52 @@ interface PropsType {
     pagination?: boolean
     filter?: boolean
     editable?: boolean
+    resizable?: boolean
+    onselectionchange?: (row: unknown[]) => void
 }
 
 // Create new GridExample component
 const Grid: React.FC<PropsType> = ({
     items,
     columns,
-    selectMode = 'multiRow',
+    selectMode = 'singleRow',
     headerCheckbox = false,
     pagination = true,
     filter = false,
     editable = false,
+    resizable = false,
+    onselectionchange,
 }) => {
-    // defaultColDef라고 그리드의 속성을 사용하면 아래와 같이 filter, editable 기능 사용 가능
+    // 그리드 옵션 정의
     const defaultColDef = useMemo<ColDef>(() => {
         return {
             filter: filter,
             editable: editable,
+            cellStyle: { textAlign: 'center' },
+            resizable: resizable,
         }
-    }, [])
+    }, [filter, editable, resizable]) // 의존성 배열 추가
 
-    // 그리그 row selection 옵션
+    // 그리드 row selection 옵션
     const rowSelection: RowSelectionOptions = {
         mode: selectMode,
         headerCheckbox: headerCheckbox,
     }
 
-    // 그리드 event는 gridOptions.d.ts 파일보고 선언 하기
+    // 그리드가 준비 됐을 때 헤더 width 자동 조절
+    const onGridReady = (params: any) => {
+        params.api.sizeColumnsToFit()
+    }
+
+    const handleSelectionChanged = (event: SelectionChangedEvent) => {
+        const row = event.api.getSelectedRows()
+        onselectionchange?.(row)
+    }
 
     return (
         <div
             className={'ag-theme-quartz'}
-            style={{ width: '100%', height: '100vh', padding: '40px' }}
+            style={{ width: '100%', height: '630px' }}
         >
             <AgGridReact
                 rowData={items}
@@ -57,7 +72,9 @@ const Grid: React.FC<PropsType> = ({
                 defaultColDef={defaultColDef}
                 pagination={pagination}
                 rowSelection={rowSelection}
-                localeText={AG_GRID_KO_LOCALE}
+                localeText={AG_GRID_LOCALE_KO}
+                onGridReady={onGridReady}
+                onSelectionChanged={handleSelectionChanged}
             />
         </div>
     )

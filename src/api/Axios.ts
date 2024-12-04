@@ -3,16 +3,21 @@ import axios from 'axios'
 import { useAlert } from 'components/Elements/Alert'
 import { useUiStateStore } from 'store/UiState'
 
-interface APIResponse<T> {
-    valid: boolean
-    result?: T
-    message?: string
+export interface ApiResult<T> {
+    LIST: T[]
+    [key: string]: any
 }
 
 interface ApiResponse<T> {
     STATUS: string
-    RESULT: T
+    RESULT: ApiResult<T>
     MESSAGE: any
+}
+
+interface APIResponse<T> {
+    valid: boolean
+    result?: ApiResult<T>
+    message?: string
 }
 
 export interface QueryItem {
@@ -30,7 +35,6 @@ export const useAxios = () => {
             title: '예외 발생',
             text: '일시적인 장애가 발생했습니다. 잠시 후 다시 실행해주세요.',
         })
-        console.error(error)
         open()
     }, [])
 
@@ -73,17 +77,19 @@ export const useAxios = () => {
             endpoint: string,
             queries: QueryItem[] = [],
         ): Promise<APIResponse<T>> => {
+            setIsLoading(true)
             try {
-                const params = queries.reduce((acc, query) => {
-                    acc[query.key] = query.value
-                    return acc
-                }, {} as Record<string, string>)
+                const params = queries.reduce(
+                    (acc, query) => {
+                        acc[query.key] = query.value
+                        return acc
+                    },
+                    {} as Record<string, string>,
+                )
 
-                console.log('Request:', endpoint, params) // 요청 로그 추가
                 const response = await axios.get<ApiResponse<T>>(endpoint, {
                     params,
                 })
-                console.log('Response:', response) // 응답 로그 추가
 
                 return {
                     valid: response.data.STATUS === '200',
@@ -91,9 +97,10 @@ export const useAxios = () => {
                     message: response.data.MESSAGE,
                 }
             } catch (error) {
-                console.error('Error:', error) // 에러 로그 추가
                 errorHandler(error)
                 return { valid: false }
+            } finally {
+                setIsLoading(false)
             }
         },
         [errorHandler],
