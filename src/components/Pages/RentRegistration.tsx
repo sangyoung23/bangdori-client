@@ -185,6 +185,29 @@ interface ResultListType {
     useYn: string
 }
 
+interface ProdValues {
+    admin: string
+    direction: string
+    rcm: string
+    room: string
+    bath: string
+    type: string
+    tradeType: string
+    title: string
+    unitNo: string
+    entrancePwd: string
+    unitPwd: string
+    phonNo1: string
+    phonNo2: string
+    deposit: string
+    monthlyRent: string
+    premiumFee: string
+    premiumYn: string
+    prodRoadAddr: string
+    prodAddr: string
+    etc: string
+}
+
 const mapCommCodeToSelectOptions = (
     codeList: ResultListType[],
 ): SelectObjectType[] =>
@@ -202,6 +225,7 @@ const COMM_CODE_TYPES = [
     'PR006',
     'PR007',
     'PR008',
+    'PR009',
 ] as const
 
 const RentRegistration = () => {
@@ -256,19 +280,52 @@ const RentRegistration = () => {
         setUploadedFiles(prevFiles => prevFiles.filter((_, i) => i !== index))
     }
 
-    const [selectedValues, setSelectedValues] = useState({
+    const [prodValues, setProdValues] = useState<ProdValues>({
         admin: '',
-        premiumFee: '',
+        direction: '', //방향
+        rcm: '', //추천
+        room: '', //방갯수
+        bath: '', //욕실 수
+        type: '', //거래종류
+        tradeType: '', //거래방식
+        title: '', //메물명
+        unitNo: '', //세대호수
+        entrancePwd: '', //현관비번
+        unitPwd: '', //세대비번
+        phonNo1: '', //연락처1
+        phonNo2: '', //연락처2
+        deposit: '', //보증금
+        monthlyRent: '', //월세
+        premiumFee: '', //권리금
+        premiumYn: '', // 조절여부
+        prodRoadAddr: '', //도로명주소
+        prodAddr: '', //지번주소
+        etc: '', //기타
     })
 
     // 공통 onChange 핸들러
     const handleOptionChange =
         (key: string) => (option: { value: string; text: string }) => {
-            setSelectedValues(prevValues => ({
+            setProdValues(prevValues => ({
                 ...prevValues,
                 [key]: option.value, // 해당 key에 맞는 값을 업데이트
             }))
         }
+    // 라디오 onChange 핸들러
+    const handleRadioChange =
+        (key: string) => (selectedItem: SelectObjectType) => {
+            setProdValues(prevValues => ({
+                ...prevValues,
+                [key]: selectedItem.value,
+            }))
+        }
+
+    const handleInputChange = (key: string) => (inputValue: string) => {
+        setProdValues(prevValues => ({
+            ...prevValues,
+            [key]: inputValue,
+        }))
+    }
 
     return (
         <>
@@ -281,7 +338,7 @@ const RentRegistration = () => {
                                 <Title>임대등록</Title>
                                 <ASelector
                                     options={codeItems['PR001']}
-                                    value={selectedValues.admin}
+                                    value={prodValues.admin}
                                     onChange={handleOptionChange('admin')}
                                 />
                             </TitleWrapper>
@@ -294,12 +351,18 @@ const RentRegistration = () => {
                                         <Cell>
                                             <ARadioButtonGroup
                                                 items={codeItems['PR001']}
+                                                onChange={handleRadioChange(
+                                                    'type',
+                                                )}
                                             />
                                         </Cell>
                                         <SpecialCell>거래방식</SpecialCell>
                                         <Cell>
                                             <ARadioButtonGroup
                                                 items={codeItems['PR002']}
+                                                onChange={handleRadioChange(
+                                                    'tradeType',
+                                                )}
                                             />
                                         </Cell>
                                     </tr>
@@ -309,6 +372,9 @@ const RentRegistration = () => {
                                             <AInput
                                                 width="100%"
                                                 placeholder="매물명"
+                                                onChange={handleInputChange(
+                                                    'title',
+                                                )}
                                             />
                                         </Cell>
                                         <SpecialCell>세대호수</SpecialCell>
@@ -316,6 +382,9 @@ const RentRegistration = () => {
                                             <AInput
                                                 width="100%"
                                                 placeholder="세대호수"
+                                                onChange={handleInputChange(
+                                                    'unitNo',
+                                                )}
                                             />
                                         </Cell>
                                     </tr>
@@ -325,6 +394,9 @@ const RentRegistration = () => {
                                             <AInput
                                                 width="100%"
                                                 placeholder="현관비번"
+                                                onChange={handleInputChange(
+                                                    'entrancePwd',
+                                                )}
                                             />
                                         </Cell>
                                         <SpecialCell>연락처1</SpecialCell>
@@ -332,6 +404,9 @@ const RentRegistration = () => {
                                             <AInput
                                                 width="100%"
                                                 placeholder="연락처1"
+                                                onChange={handleInputChange(
+                                                    'phonNo1',
+                                                )}
                                             />
                                         </Cell>
                                     </tr>
@@ -341,6 +416,9 @@ const RentRegistration = () => {
                                             <AInput
                                                 width="100%"
                                                 placeholder="세대비번"
+                                                onChange={handleInputChange(
+                                                    'unitPwd',
+                                                )}
                                             />
                                         </Cell>
                                         <SpecialCell>연락처2</SpecialCell>
@@ -348,6 +426,9 @@ const RentRegistration = () => {
                                             <AInput
                                                 width="100%"
                                                 placeholder="연락처2"
+                                                onChange={handleInputChange(
+                                                    'phonNo2',
+                                                )}
                                             />
                                         </Cell>
                                     </tr>
@@ -366,10 +447,16 @@ const RentRegistration = () => {
                                             <AInput
                                                 width="45%"
                                                 placeholder="보증금"
+                                                onChange={handleInputChange(
+                                                    'deposit',
+                                                )}
                                             />
                                             <AInput
                                                 width="45%"
                                                 placeholder="월세"
+                                                onChange={handleInputChange(
+                                                    'monthlyRent',
+                                                )}
                                             />
                                         </CellInput>
                                         <SpecialCell>권리금(만원)</SpecialCell>
@@ -377,15 +464,16 @@ const RentRegistration = () => {
                                             <AInput
                                                 width="40%"
                                                 placeholder="권리금"
+                                                onChange={handleInputChange(
+                                                    'premiumFee',
+                                                )}
                                             />
                                             <ASelector
-                                                options={codeItems['PR001']}
+                                                options={codeItems['PR009']}
                                                 placeholder={'조절여부'}
-                                                value={
-                                                    selectedValues.premiumFee
-                                                }
+                                                value={prodValues.premiumYn}
                                                 onChange={handleOptionChange(
-                                                    'premiumFee',
+                                                    'premiumYn',
                                                 )}
                                             />
                                         </CellInput2>
@@ -413,6 +501,9 @@ const RentRegistration = () => {
                                             <AInput
                                                 width="100%"
                                                 placeholder="도로명주소"
+                                                onChange={handleInputChange(
+                                                    'prodRoadAddr',
+                                                )}
                                             />
                                         </Cell>
                                     </tr>
@@ -422,6 +513,9 @@ const RentRegistration = () => {
                                             <AInput
                                                 width="100%"
                                                 placeholder="지번주소"
+                                                onChange={handleInputChange(
+                                                    'prodAddr',
+                                                )}
                                             />
                                         </Cell>
                                     </tr>
@@ -434,7 +528,12 @@ const RentRegistration = () => {
                                 <tbody>
                                     <tr>
                                         <Cell>
-                                            <ATextarea width={'100%'} />
+                                            <ATextarea
+                                                width={'100%'}
+                                                onChange={handleInputChange(
+                                                    'etc',
+                                                )}
+                                            />
                                         </Cell>
                                     </tr>
                                 </tbody>
