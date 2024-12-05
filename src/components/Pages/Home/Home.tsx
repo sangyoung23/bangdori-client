@@ -6,6 +6,7 @@ import { ColDef } from 'ag-grid-community'
 import { CommDiv, BtnDiv, Container } from './Home.styles'
 import { useAlert } from 'components/Elements/Alert/Alert'
 import { ResultListType, DataType } from 'types/home.type'
+import { useNavigate } from 'react-router-dom'
 
 import Grid from 'components/Grid/Grid'
 import Header from 'components/Elements/Header/Header'
@@ -43,9 +44,11 @@ function Home() {
     const { open } = useAlert({
         icon: 'error',
         title: '알림',
-        text: '체크 된 매물이 없습니다.',
+        text: '선택된 매물이 없습니다.',
     })
     const { setSession, getSession } = useSession()
+
+    const navigate = useNavigate()
 
     useEffect(() => {
         // TODO
@@ -129,17 +132,66 @@ function Home() {
 
     const handleSelectionCheckBox = (item: unknown[]) => {
         const row = item as DataType[]
-        // TODO 체크 되고 들어가고 체크 한번 더 누르면 비워줘야함
-        if (row.length !== 0) {
-            setSelectedItem(row)
-            console.log(selectedItem)
-        }
+
+        setSelectedItem(row)
     }
 
     const handleCrrection = () => {
         if (selectedItem.length === 0) {
             open()
             return
+        }
+        const itemToUpdate = { ...selectedItem[0], CHG_RESN: 'U' }
+
+        switch (selectedItem[0].type) {
+            case '10':
+            case '20':
+            case '30':
+            case '40':
+                navigate('/product/registration', {
+                    state: { item: itemToUpdate },
+                })
+                break
+            case '50':
+                navigate('/bargain/registration', {
+                    state: { item: itemToUpdate },
+                })
+                break
+            case '60':
+                navigate('/rent/registration', {
+                    state: { item: itemToUpdate },
+                })
+                break
+        }
+    }
+
+    const handleCopy = () => {
+        if (selectedItem.length === 0) {
+            open()
+            return
+        }
+
+        const itemToCopy = { ...selectedItem[0], CHG_RESN: 'C' }
+
+        switch (selectedItem[0].type) {
+            case '10':
+            case '20':
+            case '30':
+            case '40':
+                navigate('/product/registration', {
+                    state: { item: itemToCopy },
+                })
+                break
+            case '50':
+                navigate('/bargain/registration', {
+                    state: { item: itemToCopy },
+                })
+                break
+            case '60':
+                navigate('/rent/registration', {
+                    state: { item: itemToCopy },
+                })
+                break
         }
     }
 
@@ -187,7 +239,7 @@ function Home() {
                     <AButton onClick={handleCrrection} width="60px" mr="8px">
                         수정
                     </AButton>
-                    <AButton width="60px" mr="8px">
+                    <AButton onClick={handleCopy} width="60px" mr="8px">
                         복사
                     </AButton>
                     <AButton width="60px" mr="8px">
