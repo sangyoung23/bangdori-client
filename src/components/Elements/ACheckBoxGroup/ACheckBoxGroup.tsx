@@ -1,78 +1,14 @@
 import React, { useState } from 'react'
-import styled from '@emotion/styled'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faCheck } from '@fortawesome/free-solid-svg-icons'
 import { SelectObjectType } from 'types/select'
+import { ACheckBoxGroupProps } from 'types/aCheckBoxGroup.type'
+import {
+    CheckBoxContainer,
+    CheckBoxItem,
+    RadioIcon,
+} from './ACheckBoxGroup.styles'
 
-interface ACheckBoxGroupProps {
-    items: SelectObjectType[]
-    // 초기 선택 값
-    defaultValues?: SelectObjectType[]
-    // 아이템 갯수에 맞게 설정 해주면 됨
-    cols?: number
-    w?: string
-    p?: string
-    designBorder?: string
-    designBorderRight?: string
-    bg?: string
-    borderRight?: string
-    disabled?: boolean
-    showRadio?: boolean
-    designAlign?: string
-    onChange?: (selectedItems: SelectObjectType[]) => void // 선택 변경 시 실행
-}
-
-// Styled Components
-const CheckBoxContainer = styled.div<{ w?: string; designAlign?: string }>`
-    width: ${({ w }) => w || '100%'};
-    display: flex;
-    flex-wrap: wrap;
-    gap: 3px 2px;
-    text-align: ${({ designAlign }) => designAlign || 'center'};
-    border-radius: 3px;
-    box-sizing: border-box;
-    user-select: none;
-`
-
-const CheckBoxItem = styled.div<{
-    designBorder?: string
-    bg?: string
-    flex: string
-    p?: string
-    designAlign?: string
-    designBorderRight?: string
-    borderRight?: string
-    disabled?: boolean
-    isLastInRow?: boolean // 추가: 마지막 항목 여부
-    isLastRowItem?: boolean // 추가: 마지막 행의 항목 여부
-}>`
-    border: ${({ designBorder }) => designBorder || 'none'};
-    background: ${({ bg }) => bg || '#ffffff'};
-    flex: ${({ flex }) => flex};
-    padding: ${({ p }) => p || '0px'};
-    display: flex;
-    justify-content: ${({ designAlign }) => designAlign || 'center'};
-    align-items: center;
-    border-right: ${({ isLastInRow, isLastRowItem, designBorderRight }) =>
-        isLastInRow && !isLastRowItem
-            ? 'none'
-            : designBorderRight || '1px solid #ccd2e1'};
-    cursor: ${({ disabled }) => (disabled ? 'not-allowed' : 'pointer')};
-    opacity: ${({ disabled }) => (disabled ? '0.5' : '1')};
-    font-size: 15px;
-    color: #000;
-`
-
-const RadioIcon = styled.span`
-    width: 13px;
-    height: 13px;
-    border: 1px solid gray;
-    border-radius: 50%;
-    background-color: #ffffff;
-    margin-right: 5px;
-`
-
-// Component
 const ACheckBoxGroup: React.FC<ACheckBoxGroupProps> = ({
     items,
     defaultValues = [],
@@ -100,7 +36,7 @@ const ACheckBoxGroup: React.FC<ACheckBoxGroupProps> = ({
         if (!cols) return false
 
         // 몇 번째 줄에 속하는지 계산
-        const rowIndex = Math.floor(index / cols)
+        // const rowIndex = Math.floor(index / cols)
 
         // 해당 줄에서 마지막 항목인지 확인
         return (index + 1) % cols === 0
@@ -157,9 +93,9 @@ const ACheckBoxGroup: React.FC<ACheckBoxGroupProps> = ({
                         />
                     )}
                     {showRadio &&
-                        !selectedValues.some(item => item.value === item.value) && (
-                            <RadioIcon />
-                        )}
+                        !selectedValues.some(
+                            item => item.value === item.value,
+                        ) && <RadioIcon />}
                     <span>{item.text}</span>
                 </CheckBoxItem>
             ))}

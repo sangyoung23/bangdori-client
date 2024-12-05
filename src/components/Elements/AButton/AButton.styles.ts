@@ -1,7 +1,10 @@
 import styled from '@emotion/styled'
-import React, { ReactNode } from 'react'
 
-const Button = styled.button<{ btnType?: string; mr?: string; width?: string }>`
+export const Button = styled.button<{
+    btnType?: string
+    mr?: string
+    width?: string
+}>`
     position: relative;
     border: none;
     height: 34px;
@@ -20,33 +23,12 @@ const Button = styled.button<{ btnType?: string; mr?: string; width?: string }>`
     font-size: 12px;
     transition: 0.25s;
     color: #000;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
 
     &:hover {
         transform: scale(1.1);
         cursor: pointer;
     }
 `
-
-interface AButtonPropsType {
-    children?: ReactNode
-    disabled?: boolean
-    mr?: string
-    width?: string
-    onClick?: () => void
-}
-
-const AButton = ({
-    children,
-    disabled,
-    mr,
-    width,
-    onClick,
-}: AButtonPropsType) => {
-    return (
-        <Button width={width} mr={mr} disabled={disabled} onClick={onClick}>
-            {children}
-        </Button>
-    )
-}
-
-export default AButton

@@ -1,29 +1,16 @@
-// Theme
 import {
     ColDef,
     RowSelectionOptions,
     SelectionChangedEvent,
+    GridOptions,
 } from 'ag-grid-community'
+import React, { useMemo, useRef, useEffect, useState } from 'react'
 import { AgGridReact } from 'ag-grid-react'
-import React, { useMemo } from 'react'
+import { PropsType } from 'types/grid.type'
 import { AG_GRID_LOCALE_KO } from './ag-grid-locale-kr'
-// 기본 스타일
 import 'ag-grid-community/styles/ag-grid.css'
 import 'ag-grid-community/styles/ag-theme-quartz.css'
 
-interface PropsType {
-    items: unknown[]
-    columns: ColDef[]
-    selectMode?: 'singleRow' | 'multiRow'
-    headerCheckbox?: boolean
-    pagination?: boolean
-    filter?: boolean
-    editable?: boolean
-    resizable?: boolean
-    onselectionchange?: (row: unknown[]) => void
-}
-
-// Create new GridExample component
 const Grid: React.FC<PropsType> = ({
     items,
     columns,
@@ -35,6 +22,10 @@ const Grid: React.FC<PropsType> = ({
     resizable = false,
     onselectionchange,
 }) => {
+    const gridRef = useRef<AgGridReact>(null)
+    const gridContainerRef = useRef<HTMLDivElement>(null)
+    const [gridHeight, setGridHeight] = useState('650px')
+
     // 그리드 옵션 정의
     const defaultColDef = useMemo<ColDef>(() => {
         return {
@@ -43,7 +34,7 @@ const Grid: React.FC<PropsType> = ({
             cellStyle: { textAlign: 'center' },
             resizable: resizable,
         }
-    }, [filter, editable, resizable]) // 의존성 배열 추가
+    }, [filter, editable, resizable])
 
     // 그리드 row selection 옵션
     const rowSelection: RowSelectionOptions = {
@@ -51,10 +42,34 @@ const Grid: React.FC<PropsType> = ({
         headerCheckbox: headerCheckbox,
     }
 
-    // 그리드가 준비 됐을 때 헤더 width 자동 조절
-    const onGridReady = (params: any) => {
-        params.api.sizeColumnsToFit()
+    // 전체 그리드 옵션
+    const gridOptions: GridOptions = {
+        defaultColDef,
+        rowSelection,
+        pagination,
+        localeText: AG_GRID_LOCALE_KO,
     }
+
+    // 화면 크기 변경 감지 및 그리드 사이즈 조정
+    useEffect(() => {
+        const handleResize = () => {
+            const newHeight = `${window.innerHeight * 0.7}px`
+            setGridHeight(newHeight)
+
+            const gridApi = gridRef.current?.api
+            if (gridApi) {
+                gridApi.sizeColumnsToFit()
+            }
+        }
+
+        handleResize()
+
+        window.addEventListener('resize', handleResize)
+
+        return () => {
+            window.removeEventListener('resize', handleResize)
+        }
+    }, [])
 
     const handleSelectionChanged = (event: SelectionChangedEvent) => {
         const row = event.api.getSelectedRows()
@@ -63,17 +78,18 @@ const Grid: React.FC<PropsType> = ({
 
     return (
         <div
+            ref={gridContainerRef}
             className={'ag-theme-quartz'}
-            style={{ width: '100%', height: '630px' }}
+            style={{ width: '100%', height: gridHeight }}
         >
             <AgGridReact
+                ref={gridRef}
                 rowData={items}
                 columnDefs={columns}
-                defaultColDef={defaultColDef}
-                pagination={pagination}
-                rowSelection={rowSelection}
-                localeText={AG_GRID_LOCALE_KO}
-                onGridReady={onGridReady}
+                {...gridOptions}
+                onGridReady={params => {
+                    params.api.sizeColumnsToFit()
+                }}
                 onSelectionChanged={handleSelectionChanged}
             />
         </div>

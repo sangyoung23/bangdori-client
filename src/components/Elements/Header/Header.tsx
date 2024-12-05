@@ -1,32 +1,10 @@
 import React from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faHouse } from '@fortawesome/free-solid-svg-icons'
-import styled from '@emotion/styled'
-import AInput from 'components/Elements/AInput'
-import UserDropdown from 'components/Elements/UserDropdown'
 import { Link } from 'react-router-dom'
-
-const NavBars = styled.div`
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 0 45px;
-    height: 80px;
-    background-color: #f7f7fa;
-`
-
-const PageDiv = styled.div`
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    width: 500px;
-    margin-left: 25px;
-`
-
-const EmptyDiv = styled.div`
-    display: flex;
-    align-items: center;
-`
+import { NavBars, PageDiv, EmptyDiv } from './Header.styles'
+import AInput from 'components/Elements/AInput/AInput'
+import UserDropdown from 'components/Elements/UserDropDown/UserDropdown'
 
 const Header = () => {
     const styles = {

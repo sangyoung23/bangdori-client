@@ -4,63 +4,14 @@ import { faUser } from '@fortawesome/free-solid-svg-icons'
 import { faLock } from '@fortawesome/free-solid-svg-icons'
 import { faPerson } from '@fortawesome/free-solid-svg-icons'
 import { faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons'
-import styled from '@emotion/styled'
-
-interface ATextareaProps {
-    width?: string
-    iconType?: 'user' | 'password' | 'search' | 'name'
-    rows?: number
-    cols?: number
-    onChange?: (value: string) => void
-    placeholder?: string
-    maxLength?: number
-    mb?: string
-    disabled?: boolean
-    label?: string
-}
-
-const TextareaWrapper = styled.div<{ width?: string; mb?: string }>`
-    display: flex;
-    flex-direction: column;
-    width: ${props => props.width || '250px'};
-    margin-bottom: ${props => props.mb || '0px'};
-`
-
-const TextareaLabel = styled.label`
-    font-size: 14px;
-    margin-bottom: 6px;
-    color: gray;
-    font-weight: 500;
-`
-
-const TextareaContainer = styled.div<{ disabled?: boolean }>`
-    display: flex;
-    align-items: center;
-    border-radius: 10px;
-    padding: 8px 12px;
-    transition: box-shadow 0.3s ease, background-color 0.3s ease;
-    cursor: ${props => (props.disabled ? 'not-allowed' : 'default')};
-    opacity: ${props => (props.disabled ? 0.6 : 1)};
-`
-
-const TextareaIcon = styled.div<{ disabled?: boolean }>`
-    margin-right: 8px;
-    color: ${props => (props.disabled ? '#aaa' : '#888')};
-    font-size: 16px;
-    opacity: ${props => (props.disabled ? 0.5 : 1)};
-`
-
-const StyledTextarea = styled.textarea<{ disabled?: boolean }>`
-    flex: 1;
-    border: none;
-    background-color: transparent;
-    outline: none;
-    font-size: 14px;
-    color: ${props => (props.disabled ? '#999' : '#0c0707')};
-    resize: none;  // textarea 크기 조정 비활성화
-    height: auto;
-    min-height: 80px;
-`
+import { ATextareaProps } from 'types/aTextarea.type'
+import {
+    TextareaWrapper,
+    TextareaLabel,
+    TextareaContainer,
+    TextareaIcon,
+    StyledTextarea,
+} from './ATextarea.styles'
 
 const ATextarea: React.FC<ATextareaProps> = ({
     width = '250px',

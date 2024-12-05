@@ -3,72 +3,15 @@ import { useAxios } from 'api/Axios'
 import { useSession } from 'api/Session'
 import { SelectObjectType } from 'types/select'
 import { ColDef } from 'ag-grid-community'
+import { CommDiv, BtnDiv, Container } from './Home.styles'
+import { useAlert } from 'components/Elements/Alert/Alert'
+import { ResultListType, DataType } from 'types/home.type'
 
 import Grid from 'components/Grid/Grid'
-import Header from 'components/Elements/Header'
-import styled from '@emotion/styled'
-import ACheckSelector from 'components/Elements/ACheckSelector'
-import ARangeSelector from 'components/Elements/ARangeSelector'
-import AButton from 'components/Elements/AButton'
-import { useAlert } from 'components/Elements/Alert'
-
-const CommDiv = styled.div`
-    display: flex;
-    justify-content: start;
-    align-items: center;
-    margin: 2rem 0;
-    /* padding: 20px 40px; */
-`
-
-const BtnDiv = styled.div`
-    display: flex;
-    justify-content: end;
-    margin-bottom: 1rem;
-    /* padding: 0px 40px; */
-`
-
-const Container = styled.div`
-    display: flex;
-    flex-direction: column;
-    padding: 0 40px;
-`
-
-interface ResultListType {
-    seqNo: string
-    commCd: string
-    dtlCd: string
-    cdNm: string
-    ord: string
-    useYn: string
-}
-
-interface DataType {
-    bathCd: string
-    deposit: string
-    depositTotal: string
-    directionCd: string
-    entrancePwd: string
-    etc: string
-    monthlyRent: string
-    moveInCd: string
-    phoneNo1: string
-    phoneNo2: string
-    premiumFee: string
-    premiumYn: string
-    prodAddr: string
-    prodDtlAddr: string
-    prodNo: number
-    prodRoadAddr: string
-    rcmCd: string
-    rentTotal: string
-    roomCd: string
-    salePrice: string
-    title: string
-    tradeType: string
-    type: string
-    unitNo: string
-    unitPwd: string
-}
+import Header from 'components/Elements/Header/Header'
+import ACheckSelector from 'components/Elements/ACheckSelector/ACheckSelector'
+import ARangeSelector from 'components/Elements/ARangeSelector/ARangeSelector'
+import AButton from 'components/Elements/AButton/AButton'
 
 const mapCommCodeToSelectOptions = (
     codeList: ResultListType[],
@@ -111,7 +54,7 @@ function Home() {
             const response = await get<ResultListType>(
                 '/api/comm/code/commCodes',
             )
-            const res = await get<DataType>('api/product/products')
+            const res = await get<DataType>('/api/product/products')
 
             if (response.valid && response.result && res.result && res.valid) {
                 setSession(response.result.LIST)
@@ -186,7 +129,7 @@ function Home() {
 
     const handleSelectionCheckBox = (item: unknown[]) => {
         const row = item as DataType[]
-
+        // TODO 체크 되고 들어가고 체크 한번 더 누르면 비워줘야함
         if (row.length !== 0) {
             setSelectedItem(row)
             console.log(selectedItem)
@@ -241,16 +184,16 @@ function Home() {
                     })}
                 </CommDiv>
                 <BtnDiv>
-                    <AButton onClick={handleCrrection} width="75px" mr="8px">
+                    <AButton onClick={handleCrrection} width="60px" mr="8px">
                         수정
                     </AButton>
-                    <AButton width="75px" mr="8px">
+                    <AButton width="60px" mr="8px">
                         복사
                     </AButton>
-                    <AButton width="75px" mr="8px">
+                    <AButton width="60px" mr="8px">
                         UP
                     </AButton>
-                    <AButton width="75px">삭제</AButton>
+                    <AButton width="60px">삭제</AButton>
                 </BtnDiv>
                 <Grid
                     onselectionchange={handleSelectionCheckBox}

@@ -1,9 +1,5 @@
 import { create } from 'zustand'
-
-interface UiState {
-    isLoading: boolean
-    setIsLoading: (loading: boolean) => void
-}
+import { UiState } from 'types/uiState.type'
 
 export const useUiStateStore = create<UiState>(set => ({
     isLoading: false,
