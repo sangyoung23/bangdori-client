@@ -47,6 +47,9 @@ export const LeftSection = styled.div`
     @media (max-width: 1024px) {
         width: 100%;
         margin-bottom: 30px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
     }
 `
 

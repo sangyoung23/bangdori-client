@@ -1,4 +1,3 @@
-import React from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faHouse } from '@fortawesome/free-solid-svg-icons'
 import { Link } from 'react-router-dom'
@@ -9,42 +8,43 @@ import UserDropdown from 'components/Elements/UserDropDown/UserDropdown'
 const Header = () => {
     const styles = {
         icon: {
-            paddingRight: '40px',
-            color: 'blue',
-            fontSize: '22px',
+            paddingRight: '10px',
+            color: '#007bff',
+            fontSize: '24px',
         },
-        link: { textDecoration: 'none', color: '#000000' },
+        link: {
+            textDecoration: 'none',
+            color: '#333',
+            fontWeight: '500',
+            fontSize: '16px',
+        },
     }
+
     return (
         <NavBars>
             <EmptyDiv>
                 <Link style={styles.link} to="/">
                     <FontAwesomeIcon style={styles.icon} icon={faHouse} />
                 </Link>
-                <AInput
-                    type="text"
-                    iconType="search"
-                    width="300px"
-                    placeholder="Search"
-                />
-                <PageDiv>
-                    <Link style={styles.link} to="/">
-                        매물관리
-                    </Link>
-                    <Link style={styles.link} to="/map">
-                        맵검색
-                    </Link>
-                    <Link style={styles.link} to="/product/registration">
-                        매물등록
-                    </Link>
-                    <Link style={styles.link} to="/bargain/registration">
-                        매매등록
-                    </Link>
-                    <Link style={styles.link} to="/rent/registration">
-                        임대등록
-                    </Link>
-                </PageDiv>
+                <AInput type="text" iconType="search" width="300px" />
             </EmptyDiv>
+            <PageDiv>
+                <Link style={styles.link} to="/">
+                    매물관리
+                </Link>
+                <Link style={styles.link} to="/map">
+                    맵검색
+                </Link>
+                <Link style={styles.link} to="/product/registration">
+                    매물등록
+                </Link>
+                <Link style={styles.link} to="/bargain/registration">
+                    매매등록
+                </Link>
+                <Link style={styles.link} to="/rent/registration">
+                    임대등록
+                </Link>
+            </PageDiv>
             <UserDropdown />
         </NavBars>
     )

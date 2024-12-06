@@ -4,6 +4,7 @@ import {
     SelectionChangedEvent,
     GridOptions,
 } from 'ag-grid-community'
+import './grid.styles.css'
 import React, { useMemo, useRef, useEffect, useState } from 'react'
 import { AgGridReact } from 'ag-grid-react'
 import { PropsType } from 'types/grid.type'
@@ -31,8 +32,13 @@ const Grid: React.FC<PropsType> = ({
         return {
             filter: filter,
             editable: editable,
-            cellStyle: { textAlign: 'center' },
+            cellStyle: {
+                textAlign: 'center',
+                whiteSpace: 'normal',
+                wordBreak: 'break-word',
+            },
             resizable: resizable,
+            cellClass: ['grid-cell-centered'],
         }
     }, [filter, editable, resizable])
 
@@ -48,6 +54,7 @@ const Grid: React.FC<PropsType> = ({
         rowSelection,
         pagination,
         localeText: AG_GRID_LOCALE_KO,
+        domLayout: 'normal',
     }
 
     // 화면 크기 변경 감지 및 그리드 사이즈 조정

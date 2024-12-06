@@ -1,0 +1,9 @@
+.grid-cell-centered {
+    justify-content: center;
+}
+
+@media (max-width: 768px) {
+    .ag-theme-quartz .ag-paging-panel {
+        display: none;
+    }
+}
