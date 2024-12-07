@@ -41,6 +41,7 @@ function Home() {
     const [selectedItem, setSelectedItem] = useState<DataType[]>([])
     const [filteredData, setFilteredData] = useState<DataType[]>([])
     const [filters, setFilters] = useState<Record<string, string[]>>({})
+    const [searchText, setSearchText] = useState('')
     const [rangeFilter, setRangeFilter] = useState({
         deposit: { min: 0, max: 10000 },
         monthlyRent: { min: 0, max: 200 },
@@ -82,11 +83,9 @@ function Home() {
                 '/api/comm/code/commCodes',
             )
             selectProduct()
-            // const res = await get<DataType>('/api/product/products')
 
             if (response.valid && response.result) {
                 setSession(response.result.LIST)
-                // setRowData(res.result.LIST)
 
                 const processedCodeItems = COMM_CODE_TYPES.reduce(
                     (acc, codeType) => {
@@ -177,7 +176,7 @@ function Home() {
         PR005: 'directionCd',
         PR006: 'moveInCd',
         PR007: 'rcmCd',
-        PR008: 'remarkCd', // 특이사항 코드 넣기
+        PR008: 'remarkCd',
     }
 
     useEffect(() => {
@@ -192,6 +191,15 @@ function Home() {
             const isWithinRentRange =
                 rent >= rangeFilter.monthlyRent.min &&
                 rent <= rangeFilter.monthlyRent.max
+
+            const matchesSearchText = searchText
+                ? Object.values(item).some(value =>
+                      value
+                          ?.toString()
+                          .toLowerCase()
+                          .includes(searchText.toLowerCase()),
+                  )
+                : true
 
             return (
                 Object.entries(filters).every(([key, selectedValues]) => {
@@ -214,12 +222,13 @@ function Home() {
                     )
                 }) &&
                 isWithinDepositRange &&
-                isWithinRentRange
+                isWithinRentRange &&
+                matchesSearchText
             )
         })
 
         setFilteredData(filteredData)
-    }, [filters, rangeFilter, rowData])
+    }, [filters, rangeFilter, rowData, searchText])
 
     const handleChangeSelector = (key: string, selectedItems: string[]) => {
         setFilters(prevFilters => ({
@@ -337,9 +346,13 @@ function Home() {
         }
     }
 
+    const handleInputChange = (value: string) => {
+        setSearchText(value)
+    }
+
     return (
         <>
-            <Header />
+            <Header handleInputChange={handleInputChange} />
             <Container>
                 <CommDiv>
                     <ARangeSelector

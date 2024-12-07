@@ -1,11 +1,13 @@
+import React from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faHouse } from '@fortawesome/free-solid-svg-icons'
 import { Link } from 'react-router-dom'
 import { NavBars, PageDiv, EmptyDiv } from './Header.styles'
+import { HeaderProps } from 'types/header.type'
 import AInput from 'components/Elements/AInput/AInput'
 import UserDropdown from 'components/Elements/UserDropDown/UserDropdown'
 
-const Header = () => {
+const Header: React.FC<HeaderProps> = ({ handleInputChange }) => {
     const styles = {
         icon: {
             paddingRight: '10px',
@@ -27,7 +29,12 @@ const Header = () => {
                 <Link style={styles.link} to="/">
                     <FontAwesomeIcon style={styles.icon} icon={faHouse} />
                 </Link>
-                <AInput type="text" iconType="search" width="300px" />
+                <AInput
+                    onChange={handleInputChange}
+                    type="text"
+                    iconType="search"
+                    width="300px"
+                />
                 <PageDiv>
                     <Link style={styles.link} to="/">
                         매물관리

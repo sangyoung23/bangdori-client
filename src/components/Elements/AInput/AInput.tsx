@@ -15,6 +15,7 @@ import {
 
 const AInput: React.FC<AInputProps> = ({
     width = '250px',
+    value,
     iconType,
     onChange,
     type = 'text',
@@ -82,6 +83,7 @@ const AInput: React.FC<AInputProps> = ({
             <InputContainer disabled={disabled}>
                 {renderIcon()}
                 <StyledInput
+                    value={value}
                     type={type}
                     placeholder={placeholder}
                     maxLength={maxLength}
