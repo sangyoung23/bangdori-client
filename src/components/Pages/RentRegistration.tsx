@@ -249,17 +249,27 @@ const RentRegistration = () => {
                 {} as Record<string, SelectObjectType[]>,
             )
 
-            processedCodeItems['PR001'] = processedCodeItems['PR001'].filter(
-                item => {
-                    return ['60', '70'].includes(item.value)
-                },
-            )
+            // 필터 조건 정의
+            const filterCriteria: Record<string, string[]> = {
+                PR001: ['*', '10', '20', '30', '40', '50', '80'],
+                PR002: ['*', '10', '20', '30', '40', '50'],
+                PR003: ['*'],
+                PR004: ['*'],
+                PR005: ['*'],
+                PR006: ['*'],
+                PR007: ['*'],
+                PR008: ['*'],
+                PR009: ['*'],
+            }
 
-            processedCodeItems['PR002'] = processedCodeItems['PR002'].filter(
-                item => {
-                    return ['60'].includes(item.value)
-                },
-            )
+            // 조건에 따라 필터링
+            Object.keys(filterCriteria).forEach(key => {
+                if (processedCodeItems[key]) {
+                    processedCodeItems[key] = processedCodeItems[key].filter(
+                        item => !filterCriteria[key].includes(item.value),
+                    )
+                }
+            })
 
             setCodeItems(processedCodeItems)
             setFlag(true)

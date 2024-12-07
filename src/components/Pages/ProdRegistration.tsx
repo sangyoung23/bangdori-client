@@ -12,6 +12,8 @@ import ARadioButtonGroup from 'components/Elements/ARadioButtonGroup/ARadioButto
 import ATextarea from 'components/Elements/ATextarea/ATextarea'
 import { SelectObjectType } from 'types/select'
 import Loader from 'components/Elements/Loader/Loader'
+import { useNavigate } from 'react-router-dom'
+import { useAlert } from 'components/Elements/Alert/Alert'
 
 const Wrapper = styled.div`
     display: flex;
@@ -223,34 +225,46 @@ const ProdRegistration = () => {
 
     useEffect(() => {
         async function getCommCode() {
-            // 한 번에 모든 코드 처리
             const commCodes = getSession('commCodes')
 
             const processedCodeItems = COMM_CODE_TYPES.reduce(
                 (acc, codeType) => {
                     acc[codeType] = mapCommCodeToSelectOptions(
-                        getSession('commCodes')[codeType],
+                        commCodes[codeType],
                     )
                     return acc
                 },
                 {} as Record<string, SelectObjectType[]>,
             )
 
-            processedCodeItems['PR001'] = processedCodeItems['PR001'].filter(
-                item => {
-                    return !['60', '70', '80'].includes(item.value)
-                },
-            )
+            // 필터 조건 정의
+            const filterCriteria: Record<string, string[]> = {
+                PR001: ['*', '60', '70', '80'],
+                PR002: ['*', '50', '60'],
+                PR003: ['*'],
+                PR004: ['*'],
+                PR005: ['*'],
+                PR006: ['*'],
+                PR007: ['*'],
+                PR008: ['*'],
+                PR009: ['*'],
+            }
 
-            processedCodeItems['PR002'] = processedCodeItems['PR002'].filter(
-                item => {
-                    return !['50', '60'].includes(item.value)
-                },
-            )
+            // 조건에 따라 필터링
+            Object.keys(filterCriteria).forEach(key => {
+                if (processedCodeItems[key]) {
+                    processedCodeItems[key] = processedCodeItems[key].filter(
+                        item => !filterCriteria[key].includes(item.value),
+                    )
+                }
+            })
+
+            console.log('processedCodeItems', processedCodeItems)
 
             setCodeItems(processedCodeItems)
             setFlag(true)
         }
+
         getCommCode()
     }, [])
 
@@ -325,28 +339,52 @@ const ProdRegistration = () => {
             [key]: inputValue,
         }))
     }
+    const { open } = useAlert({
+        icon: 'success',
+        title: '저장',
+        text: '저장이 완료되었습니다.',
+    })
 
     const { post } = useAxios()
+    const navigate = useNavigate()
+
     async function addProdReg() {
-        console.log('prodValues    ', prodValues)
-        const response = await post<ResultType>(
+        const requestBody = {
+            productDto: {
+                tradeType: prodValues.tradeType,
+                title: prodValues.title,
+                type: prodValues.type,
+                statusCd: '10',
+                entrancePwd: prodValues.entrancePwd,
+                unitPwd: prodValues.unitPwd,
+                phoneNo1: prodValues.phonNo1,
+                phoneNo2: prodValues.phonNo2,
+                unitNo: prodValues.unitNo,
+                etc: prodValues.etc,
+                deposit: prodValues.deposit,
+                monthlyRent: prodValues.monthlyRent,
+                directionCd: prodValues.direction,
+                rcmCd: prodValues.rcm,
+                roomCd: prodValues.room,
+                bathCd: prodValues.bath,
+                moveInCd: prodValues.moveIn,
+                prodAddr: prodValues.prodAddr,
+                prodRoadAddr: prodValues.prodRoadAddr,
+                newDtm: new Date().toISOString(), // 현재 시간을 ISO 형식으로 설정
+                regUserId: 1234,
+                chgUserId: 1234,
+            },
+            remarkCds: prodValues.remarks, // 특이사항 배열
+        }
+
+        const response = await post<void>(
             '/api/product/addProdReg',
-            prodValues,
+            requestBody,
         )
 
         if (response.valid && response.result) {
-            // 세션에 저장
-            // 한 번에 모든 코드 처리
-            // const processedCodeItems = COMM_CODE_TYPES.reduce(
-            //     (acc, codeType) => {
-            //         acc[codeType] = mapCommCodeToSelectOptions(
-            //             getSession('commCodes')[codeType],
-            //         )
-            //         return acc
-            //     },
-            //     {} as Record<string, SelectObjectType[]>,
-            // )
-            //setCodeItems(processedCodeItems)
+            open()
+            navigate('/', {})
         }
     }
 

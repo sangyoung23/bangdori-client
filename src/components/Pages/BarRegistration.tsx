@@ -241,6 +241,28 @@ const BarRegistration = () => {
                 },
             )
 
+            // 필터 조건 정의
+            const filterCriteria: Record<string, string[]> = {
+                PR001: ['*', '80'],
+                PR002: ['*', '10', '20', '30', '40', '60'],
+                PR003: ['*'],
+                PR004: ['*'],
+                PR005: ['*'],
+                PR006: ['*'],
+                PR007: ['*'],
+                PR008: ['*'],
+                PR009: ['*'],
+            }
+
+            // 조건에 따라 필터링
+            Object.keys(filterCriteria).forEach(key => {
+                if (processedCodeItems[key]) {
+                    processedCodeItems[key] = processedCodeItems[key].filter(
+                        item => !filterCriteria[key].includes(item.value),
+                    )
+                }
+            })
+
             setCodeItems(processedCodeItems)
             setFlag(true)
         }
