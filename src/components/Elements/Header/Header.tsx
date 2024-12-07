@@ -28,24 +28,24 @@ const Header = () => {
                     <FontAwesomeIcon style={styles.icon} icon={faHouse} />
                 </Link>
                 <AInput type="text" iconType="search" width="300px" />
+                <PageDiv>
+                    <Link style={styles.link} to="/">
+                        매물관리
+                    </Link>
+                    <Link style={styles.link} to="/map">
+                        맵검색
+                    </Link>
+                    <Link style={styles.link} to="/product/registration">
+                        매물등록
+                    </Link>
+                    <Link style={styles.link} to="/bargain/registration">
+                        매매등록
+                    </Link>
+                    <Link style={styles.link} to="/rent/registration">
+                        임대등록
+                    </Link>
+                </PageDiv>
             </EmptyDiv>
-            <PageDiv>
-                <Link style={styles.link} to="/">
-                    매물관리
-                </Link>
-                <Link style={styles.link} to="/map">
-                    맵검색
-                </Link>
-                <Link style={styles.link} to="/product/registration">
-                    매물등록
-                </Link>
-                <Link style={styles.link} to="/bargain/registration">
-                    매매등록
-                </Link>
-                <Link style={styles.link} to="/rent/registration">
-                    임대등록
-                </Link>
-            </PageDiv>
             <UserDropdown />
         </NavBars>
     )

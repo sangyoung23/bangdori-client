@@ -52,14 +52,27 @@ function Home() {
         title: '알림',
         text: '선택된 매물이 없습니다.',
     })
-    const { open: successNewDtm } = useAlert({
+    const { open: successUpdate } = useAlert({
         icon: 'success',
         title: '알림',
         text: '최신일자 변경이 완료되었습니다.',
     })
+    const { open: successDelete } = useAlert({
+        icon: 'success',
+        title: '알림',
+        text: '삭제가 완료되었습니다.',
+    })
     const { setSession, getSession } = useSession()
 
     const navigate = useNavigate()
+
+    const selectProduct = async () => {
+        const res = await get<DataType>('/api/product/products')
+
+        if (res.valid && res.result) {
+            setRowData(res.result.LIST)
+        }
+    }
 
     useEffect(() => {
         // TODO
@@ -68,11 +81,12 @@ function Home() {
             const response = await get<ResultListType>(
                 '/api/comm/code/commCodes',
             )
-            const res = await get<DataType>('/api/product/products')
+            selectProduct()
+            // const res = await get<DataType>('/api/product/products')
 
-            if (response.valid && response.result && res.result && res.valid) {
+            if (response.valid && response.result) {
                 setSession(response.result.LIST)
-                setRowData(res.result.LIST)
+                // setRowData(res.result.LIST)
 
                 const processedCodeItems = COMM_CODE_TYPES.reduce(
                     (acc, codeType) => {
@@ -163,7 +177,7 @@ function Home() {
         PR005: 'directionCd',
         PR006: 'moveInCd',
         PR007: 'rcmCd',
-        PR008: '', // 특이사항 코드 넣기
+        PR008: 'remarkCd', // 특이사항 코드 넣기
     }
 
     useEffect(() => {
@@ -183,6 +197,17 @@ function Home() {
                 Object.entries(filters).every(([key, selectedValues]) => {
                     const mappedKey = COMM_CODE_MAP[key]
                     const itemValue = item[mappedKey]
+
+                    // PR008 처리를 다르게
+                    if (key === 'PR008') {
+                        // remarkCd는 배열이기 때문에 배열의 요소가 selectedValues에 포함되면 통과
+                        return (
+                            selectedValues.length === 0 ||
+                            selectedValues.some(value =>
+                                itemValue.includes(value),
+                            )
+                        )
+                    }
                     return (
                         selectedValues.length === 0 ||
                         selectedValues.includes(itemValue)
@@ -289,12 +314,25 @@ function Home() {
         })
 
         if (response.valid && response.result) {
-            successNewDtm(async () => {
-                const res = await get<DataType>('/api/product/products')
+            successUpdate(() => {
+                selectProduct()
+            })
+        }
+    }
 
-                if (res.valid && res.result) {
-                    setRowData(res.result.LIST)
-                }
+    const handleDeleteProd = async () => {
+        if (selectedItem.length === 0) {
+            open()
+            return
+        }
+
+        const response = await post<void>('/api/product/deleteProduct', {
+            prodNo: selectedItem[0].prodNo,
+        })
+
+        if (response.valid && response.result) {
+            successDelete(() => {
+                selectProduct()
             })
         }
     }
@@ -355,12 +393,12 @@ function Home() {
                     <AButton onClick={handleCopy} width="60px" mr="8px">
                         복사
                     </AButton>
-                    {/* 지연 백엔드 개발 되면 UP 로직 구현 */}
                     <AButton onClick={handleUpdateNewDtm} width="60px" mr="8px">
                         UP
                     </AButton>
-                    {/* 지연 백엔드 개발 되면 삭제 로직 구현 */}
-                    <AButton width="60px">삭제</AButton>
+                    <AButton onClick={handleDeleteProd} width="60px">
+                        삭제
+                    </AButton>
                 </BtnDiv>
                 <Grid
                     onselectionchange={handleSelectionCheckBox}

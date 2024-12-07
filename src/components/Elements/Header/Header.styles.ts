@@ -26,6 +26,7 @@ export const PageDiv = styled.div`
     justify-content: space-around;
     align-items: center;
     width: 450px;
+    margin-left: 2rem;
 
     @media (max-width: 1024px) {
         width: 350px;
