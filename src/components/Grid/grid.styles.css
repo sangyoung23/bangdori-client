@@ -1,5 +1,5 @@
-.grid-cell-centered {
-    justify-content: center;
+.ag-header-cell-label {
+    justify-content: center !important;
 }
 
 @media (max-width: 768px) {

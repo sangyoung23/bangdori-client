@@ -39,12 +39,23 @@ function Home() {
     >({})
     const [rowData, setRowData] = useState<DataType[]>([])
     const [selectedItem, setSelectedItem] = useState<DataType[]>([])
+    const [filteredData, setFilteredData] = useState<DataType[]>([])
+    const [filters, setFilters] = useState<Record<string, string[]>>({})
+    const [rangeFilter, setRangeFilter] = useState({
+        deposit: { min: 0, max: 10000 },
+        monthlyRent: { min: 0, max: 200 },
+    })
 
-    const { get } = useAxios()
+    const { get, post } = useAxios()
     const { open } = useAlert({
         icon: 'error',
         title: '알림',
         text: '선택된 매물이 없습니다.',
+    })
+    const { open: successNewDtm } = useAlert({
+        icon: 'success',
+        title: '알림',
+        text: '최신일자 변경이 완료되었습니다.',
     })
     const { setSession, getSession } = useSession()
 
@@ -66,7 +77,7 @@ function Home() {
                 const processedCodeItems = COMM_CODE_TYPES.reduce(
                     (acc, codeType) => {
                         acc[codeType] = mapCommCodeToSelectOptions(
-                            getSession('commCodes')[codeType],
+                            getSession('commCodes')[codeType].slice(1),
                         )
                         return acc
                     },
@@ -144,8 +155,62 @@ function Home() {
         },
     ])
 
-    const handleChangeSelector = (selectedItems: string[]) => {
-        console.log(selectedItems, 'selectedItems')
+    const COMM_CODE_MAP: Record<string, keyof DataType> = {
+        PR001: 'type',
+        PR002: 'tradeType',
+        PR003: 'roomCd',
+        PR004: 'bathCd',
+        PR005: 'directionCd',
+        PR006: 'moveInCd',
+        PR007: 'rcmCd',
+        PR008: '', // 특이사항 코드 넣기
+    }
+
+    useEffect(() => {
+        const filteredData = rowData.filter(item => {
+            const deposit = parseFloat(item.deposit || '0')
+            const rent = parseFloat(item.monthlyRent || '0')
+
+            const isWithinDepositRange =
+                deposit >= rangeFilter.deposit.min &&
+                deposit <= rangeFilter.deposit.max
+
+            const isWithinRentRange =
+                rent >= rangeFilter.monthlyRent.min &&
+                rent <= rangeFilter.monthlyRent.max
+
+            return (
+                Object.entries(filters).every(([key, selectedValues]) => {
+                    const mappedKey = COMM_CODE_MAP[key]
+                    const itemValue = item[mappedKey]
+                    return (
+                        selectedValues.length === 0 ||
+                        selectedValues.includes(itemValue)
+                    )
+                }) &&
+                isWithinDepositRange &&
+                isWithinRentRange
+            )
+        })
+
+        setFilteredData(filteredData)
+    }, [filters, rangeFilter, rowData])
+
+    const handleChangeSelector = (key: string, selectedItems: string[]) => {
+        setFilters(prevFilters => ({
+            ...prevFilters,
+            [key]: selectedItems,
+        }))
+    }
+
+    const handleRangeChange = (
+        type: 'deposit' | 'monthlyRent',
+        range: { min: number; max: number },
+    ) => {
+        setRangeFilter(prev => ({
+            ...prev,
+            [type]: range,
+        }))
     }
 
     const handleSelectionCheckBox = (item: unknown[]) => {
@@ -213,18 +278,43 @@ function Home() {
         }
     }
 
+    const handleUpdateNewDtm = async () => {
+        if (selectedItem.length === 0) {
+            open()
+            return
+        }
+
+        const response = await post<void>('/api/product/updateNewDtm', {
+            prodNo: selectedItem[0].prodNo,
+        })
+
+        if (response.valid && response.result) {
+            successNewDtm(async () => {
+                const res = await get<DataType>('/api/product/products')
+
+                if (res.valid && res.result) {
+                    setRowData(res.result.LIST)
+                }
+            })
+        }
+    }
+
     return (
         <>
             <Header />
             <Container>
                 <CommDiv>
                     <ARangeSelector
+                        onChange={range => handleRangeChange('deposit', range)}
                         min={0}
                         max={10000}
                         placeholder="보증금"
                         mr="10px"
                     />
                     <ARangeSelector
+                        onChange={range =>
+                            handleRangeChange('monthlyRent', range)
+                        }
                         min={0}
                         max={200}
                         placeholder="월세"
@@ -247,7 +337,12 @@ function Home() {
                                 key={codeType}
                                 options={codeItems[codeType] || []}
                                 placeholder={placeholderMap[codeType]}
-                                onChange={handleChangeSelector}
+                                onChange={selectedItems =>
+                                    handleChangeSelector(
+                                        codeType,
+                                        selectedItems,
+                                    )
+                                } // Key 전달
                                 mr="10px"
                             />
                         )
@@ -260,14 +355,16 @@ function Home() {
                     <AButton onClick={handleCopy} width="60px" mr="8px">
                         복사
                     </AButton>
-                    <AButton width="60px" mr="8px">
+                    {/* 지연 백엔드 개발 되면 UP 로직 구현 */}
+                    <AButton onClick={handleUpdateNewDtm} width="60px" mr="8px">
                         UP
                     </AButton>
+                    {/* 지연 백엔드 개발 되면 삭제 로직 구현 */}
                     <AButton width="60px">삭제</AButton>
                 </BtnDiv>
                 <Grid
                     onselectionchange={handleSelectionCheckBox}
-                    items={rowData}
+                    items={filteredData}
                     columns={headers}
                 />
             </Container>

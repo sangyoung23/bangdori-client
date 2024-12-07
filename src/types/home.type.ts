@@ -22,7 +22,7 @@ export interface DataType {
     premiumYn: string
     prodAddr: string
     prodDtlAddr: string
-    prodNo: number
+    prodNo: string
     prodRoadAddr: string
     rcmCd: string
     rentTotal: string
@@ -33,4 +33,5 @@ export interface DataType {
     type: string
     unitNo: string
     unitPwd: string
+    [key: string]: string
 }

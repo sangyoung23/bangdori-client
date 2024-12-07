@@ -16,11 +16,11 @@ const Grid: React.FC<PropsType> = ({
     items,
     columns,
     selectMode = 'singleRow',
-    headerCheckbox = false,
+    headerCheckbox = true,
     pagination = true,
     filter = false,
     editable = false,
-    resizable = false,
+    resizable = true,
     onselectionchange,
 }) => {
     const gridRef = useRef<AgGridReact>(null)
@@ -38,7 +38,6 @@ const Grid: React.FC<PropsType> = ({
                 wordBreak: 'break-word',
             },
             resizable: resizable,
-            cellClass: ['grid-cell-centered'],
         }
     }, [filter, editable, resizable])
 

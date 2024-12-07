@@ -11,6 +11,7 @@ const Header = () => {
             paddingRight: '10px',
             color: '#007bff',
             fontSize: '24px',
+            marginRight: '25px',
         },
         link: {
             textDecoration: 'none',

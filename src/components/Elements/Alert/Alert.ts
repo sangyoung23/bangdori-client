@@ -5,13 +5,17 @@ import { AlertType } from 'types/alert.type'
 export const useAlert = ({ icon, title, text }: AlertType) => {
     const MySwal = withReactContent(Swal)
 
-    function open() {
+    function open(callback?: any) {
         MySwal.fire({
             icon: icon,
             title: title,
             text: text,
             confirmButtonText: 'OK',
             confirmButtonColor: '#429f50',
+        }).then(() => {
+            if (callback) {
+                callback()
+            }
         })
     }
 
