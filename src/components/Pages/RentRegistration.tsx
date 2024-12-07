@@ -12,6 +12,8 @@ import ARadioButtonGroup from 'components/Elements/ARadioButtonGroup/ARadioButto
 import ATextarea from 'components/Elements/ATextarea/ATextarea'
 import { SelectObjectType } from 'types/select'
 import Loader from 'components/Elements/Loader/Loader'
+import { useAlert } from 'components/Elements/Alert/Alert'
+import { useNavigate } from 'react-router-dom'
 
 const Wrapper = styled.div`
     display: flex;
@@ -337,6 +339,60 @@ const RentRegistration = () => {
         }))
     }
 
+    const { open } = useAlert({
+        icon: 'success',
+        title: '저장',
+        text: '저장이 완료되었습니다.',
+    })
+
+    const { post } = useAxios()
+    const navigate = useNavigate()
+
+    async function addProdReg() {
+        const requestBody = {
+            productDto: {
+                tradeType: prodValues.tradeType,
+                title: prodValues.title,
+                type: prodValues.type,
+                statusCd: '10',
+                entrancePwd: prodValues.entrancePwd,
+                unitPwd: prodValues.unitPwd,
+                phoneNo1: prodValues.phonNo1,
+                phoneNo2: prodValues.phonNo2,
+                unitNo: prodValues.unitNo,
+                etc: prodValues.etc,
+                deposit: prodValues.deposit,
+                monthlyRent: prodValues.monthlyRent,
+                directionCd: prodValues.direction,
+                rcmCd: prodValues.rcm,
+                premiumFee: prodValues.premiumFee,
+                premiumYn: prodValues.premiumYn,
+                prodAddr: prodValues.prodAddr,
+                prodRoadAddr: prodValues.prodRoadAddr,
+                newDtm: new Date().toISOString(), // 현재 시간을 ISO 형식으로 설정
+                regUserId: 1234,
+                chgUserId: 1234,
+            }, // 특이사항 배열
+        }
+
+        const response = await post<void>(
+            '/api/product/addProdReg',
+            requestBody,
+        )
+
+        if (response.valid && response.result) {
+            open()
+            navigate('/', {})
+        }
+    }
+
+    const handleSaveProdInfo = () => {
+        console.log('prodValues   ', prodValues)
+        console.log('uploadedFiles   ', uploadedFiles)
+
+        addProdReg()
+    }
+
     return (
         <>
             {flag ? (
@@ -601,7 +657,9 @@ const RentRegistration = () => {
                             </Table>
 
                             <div style={{ textAlign: 'center' }}>
-                                <AButton>저장하기</AButton>
+                                <AButton onClick={handleSaveProdInfo}>
+                                    저장하기
+                                </AButton>
                             </div>
                         </ContantWrap>
                     </Wrapper>
