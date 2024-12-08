@@ -25,6 +25,7 @@ export const useAxios = () => {
         return token ? { Authorization: token } : {}
     }, [])
 
+    // 일반적인 POST 요청
     const post = useCallback(
         async <T>(endpoint: string, body: object): Promise<APIResponse<T>> => {
             setIsLoading(true)
@@ -34,6 +35,38 @@ export const useAxios = () => {
                     body,
                     {
                         headers: { ...authHeaders() },
+                    },
+                )
+                return {
+                    valid: response.data.STATUS === '200',
+                    result: response.data.RESULT,
+                    message: response.data.MESSAGE,
+                }
+            } catch (error) {
+                errorHandler(error)
+                return { valid: false }
+            } finally {
+                setIsLoading(false)
+            }
+        },
+        [authHeaders, errorHandler],
+    )
+
+    // FormData를 처리할 수 있는 POST 요청
+    const postFormData = useCallback(
+        async <T>(
+            endpoint: string,
+            formData: FormData,
+        ): Promise<APIResponse<T>> => {
+            setIsLoading(true)
+            try {
+                const response = await axios.post<ApiResponse<T>>(
+                    endpoint,
+                    formData,
+                    {
+                        headers: {
+                            ...authHeaders(),
+                        },
                     },
                 )
                 return {
@@ -82,5 +115,5 @@ export const useAxios = () => {
         [errorHandler],
     )
 
-    return { post, get }
+    return { post, postFormData, get }
 }

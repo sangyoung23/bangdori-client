@@ -331,48 +331,62 @@ const BarRegistration = () => {
         text: '저장이 완료되었습니다.',
     })
 
-    const { post } = useAxios()
+    const { postFormData } = useAxios()
     const navigate = useNavigate()
 
     async function addProdReg() {
-        const requestBody = {
-            productDto: {
-                tradeType: prodValues.tradeType,
-                title: prodValues.title,
-                type: prodValues.type,
-                statusCd: '10',
-                entrancePwd: prodValues.entrancePwd,
-                unitPwd: prodValues.unitPwd,
-                phoneNo1: prodValues.phonNo1,
-                phoneNo2: prodValues.phonNo2,
-                unitNo: prodValues.unitNo,
-                etc: prodValues.etc,
-                salePrice: prodValues.salePrice,
-                depositTotal: prodValues.depositTotal,
-                rentTotal: prodValues.rentTotal,
-                prodAddr: prodValues.prodAddr,
-                prodRoadAddr: prodValues.prodRoadAddr,
-                newDtm: new Date().toISOString(), // 현재 시간을 ISO 형식으로 설정
-                regUserId: 1234,
-                chgUserId: 1234,
-            },
-        }
+        const formData = new FormData()
 
-        const response = await post<void>(
-            '/api/product/addProdReg',
-            requestBody,
+        formData.append(
+            'productDto',
+            new Blob(
+                [
+                    JSON.stringify({
+                        tradeType: prodValues.tradeType,
+                        title: prodValues.title,
+                        type: prodValues.type,
+                        statusCd: '10',
+                        entrancePwd: prodValues.entrancePwd,
+                        unitPwd: prodValues.unitPwd,
+                        phoneNo1: prodValues.phonNo1,
+                        phoneNo2: prodValues.phonNo2,
+                        unitNo: prodValues.unitNo,
+                        etc: prodValues.etc,
+                        salePrice: prodValues.salePrice,
+                        depositTotal: prodValues.depositTotal,
+                        rentTotal: prodValues.rentTotal,
+                        prodAddr: prodValues.prodAddr,
+                        prodRoadAddr: prodValues.prodRoadAddr,
+                        newDtm: new Date().toISOString(), // 현재 시간을 ISO 형식으로 설정
+                        regUserId: 1234,
+                        chgUserId: 1234,
+                    }),
+                ],
+                { type: 'application/json' },
+            ),
         )
 
-        if (response.valid && response.result) {
-            open()
-            navigate('/', {})
+        // 파일 추가 (이미지 파일)
+        uploadedFiles.forEach(file => {
+            formData.append('imges', file)
+        })
+
+        try {
+            const response = await postFormData(
+                '/api/product/addProdReg',
+                formData,
+            )
+
+            if (response.valid && response.result) {
+                open()
+                navigate('/', {})
+            }
+        } catch (error) {
+            console.error(error)
         }
     }
 
     const handleSaveProdInfo = () => {
-        console.log('prodValues   ', prodValues)
-        console.log('uploadedFiles   ', uploadedFiles)
-
         addProdReg()
     }
 
