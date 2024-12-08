@@ -331,8 +331,21 @@ const RentRegistration = () => {
                 [key]: selectedItem.value,
             }))
         }
-
+    const { open: numberVaild } = useAlert({
+        icon: 'error',
+        title: '값오류',
+        text: '해당 값은 숫자값만 입력이 가능합니다.',
+    })
     const handleInputChange = (key: string) => (inputValue: string) => {
+        if (
+            (key === 'deposit' ||
+                key == 'monthlyRent' ||
+                key == 'premiumFee') &&
+            isNaN(Number(inputValue))
+        ) {
+            return numberVaild()
+        }
+
         setProdValues(prevValues => ({
             ...prevValues,
             [key]: inputValue,
@@ -348,7 +361,77 @@ const RentRegistration = () => {
     const { postFormData } = useAxios()
     const navigate = useNavigate()
 
+    const { open: tradeTypeValid } = useAlert({
+        icon: 'error',
+        title: '거래방식',
+        text: '거래방식은 필수입니다',
+    })
+    const { open: typeValid } = useAlert({
+        icon: 'error',
+        title: '거래종류',
+        text: '거래종류는 필수입니다',
+    })
+
+    const { open: titleValid } = useAlert({
+        icon: 'error',
+        title: '매물명',
+        text: '매물명은 필수입니다.',
+    })
+
+    const { open: phonNo1Valid } = useAlert({
+        icon: 'error',
+        title: '연락처1',
+        text: '연락처1은 필수입니다.',
+    })
+    const { open: depositValid } = useAlert({
+        icon: 'error',
+        title: '보증금',
+        text: '보증금은 필수입니다.',
+    })
+    const { open: monthlyRentValid } = useAlert({
+        icon: 'error',
+        title: '월세',
+        text: '월세는 필수입니다.',
+    })
+
+    const { open: premiumFeeValid } = useAlert({
+        icon: 'error',
+        title: '권리금',
+        text: '권리금은 필수입니다.',
+    })
+    const { open: premiumYnValid } = useAlert({
+        icon: 'error',
+        title: '조절여부',
+        text: '조절여부는 필수입니다.',
+    })
+
     async function addProdReg() {
+        if (prodValues.type === '') {
+            return typeValid()
+        }
+        if (prodValues.tradeType === '') {
+            return tradeTypeValid()
+        }
+        if (prodValues.title === '') {
+            return titleValid()
+        }
+        if (prodValues.phonNo1 === '') {
+            return phonNo1Valid()
+        }
+        if (prodValues.premiumFee === '') {
+            return premiumFeeValid()
+        }
+        if (prodValues.premiumYn === '') {
+            return premiumYnValid()
+        }
+
+        if (prodValues.deposit === '') {
+            return depositValid()
+        }
+        if (prodValues.monthlyRent === '') {
+            return monthlyRentValid()
+        }
+
         const formData = new FormData()
 
         formData.append(
@@ -431,6 +514,7 @@ const RentRegistration = () => {
                                         <Cell>
                                             <ARadioButtonGroup
                                                 items={codeItems['PR001']}
+                                                value={prodValues.type}
                                                 onChange={handleRadioChange(
                                                     'type',
                                                 )}
@@ -440,6 +524,7 @@ const RentRegistration = () => {
                                         <Cell>
                                             <ARadioButtonGroup
                                                 items={codeItems['PR002']}
+                                                value={prodValues.tradeType}
                                                 onChange={handleRadioChange(
                                                     'tradeType',
                                                 )}
@@ -451,6 +536,7 @@ const RentRegistration = () => {
                                         <Cell>
                                             <AInput
                                                 width="100%"
+                                                value={prodValues.title}
                                                 placeholder="매물명"
                                                 onChange={handleInputChange(
                                                     'title',
@@ -462,6 +548,7 @@ const RentRegistration = () => {
                                             <AInput
                                                 width="100%"
                                                 placeholder="세대호수"
+                                                value={prodValues.unitNo}
                                                 onChange={handleInputChange(
                                                     'unitNo',
                                                 )}
@@ -474,6 +561,7 @@ const RentRegistration = () => {
                                             <AInput
                                                 width="100%"
                                                 placeholder="현관비번"
+                                                value={prodValues.entrancePwd}
                                                 onChange={handleInputChange(
                                                     'entrancePwd',
                                                 )}
@@ -484,6 +572,7 @@ const RentRegistration = () => {
                                             <AInput
                                                 width="100%"
                                                 placeholder="연락처1"
+                                                value={prodValues.phonNo1}
                                                 onChange={handleInputChange(
                                                     'phonNo1',
                                                 )}
@@ -496,6 +585,7 @@ const RentRegistration = () => {
                                             <AInput
                                                 width="100%"
                                                 placeholder="세대비번"
+                                                value={prodValues.unitPwd}
                                                 onChange={handleInputChange(
                                                     'unitPwd',
                                                 )}
@@ -506,6 +596,7 @@ const RentRegistration = () => {
                                             <AInput
                                                 width="100%"
                                                 placeholder="연락처2"
+                                                value={prodValues.phonNo2}
                                                 onChange={handleInputChange(
                                                     'phonNo2',
                                                 )}
@@ -527,6 +618,7 @@ const RentRegistration = () => {
                                             <AInput
                                                 width="45%"
                                                 placeholder="보증금"
+                                                value={prodValues.deposit}
                                                 onChange={handleInputChange(
                                                     'deposit',
                                                 )}
@@ -534,6 +626,7 @@ const RentRegistration = () => {
                                             <AInput
                                                 width="45%"
                                                 placeholder="월세"
+                                                value={prodValues.monthlyRent}
                                                 onChange={handleInputChange(
                                                     'monthlyRent',
                                                 )}
@@ -544,6 +637,7 @@ const RentRegistration = () => {
                                             <AInput
                                                 width="40%"
                                                 placeholder="권리금"
+                                                value={prodValues.premiumFee}
                                                 onChange={handleInputChange(
                                                     'premiumFee',
                                                 )}
@@ -581,6 +675,7 @@ const RentRegistration = () => {
                                             <AInput
                                                 width="100%"
                                                 placeholder="도로명주소"
+                                                value={prodValues.prodRoadAddr}
                                                 onChange={handleInputChange(
                                                     'prodRoadAddr',
                                                 )}
@@ -593,6 +688,7 @@ const RentRegistration = () => {
                                             <AInput
                                                 width="100%"
                                                 placeholder="지번주소"
+                                                value={prodValues.prodAddr}
                                                 onChange={handleInputChange(
                                                     'prodAddr',
                                                 )}
@@ -610,6 +706,7 @@ const RentRegistration = () => {
                                         <Cell>
                                             <ATextarea
                                                 width={'100%'}
+                                                value={prodValues.etc}
                                                 onChange={handleInputChange(
                                                     'etc',
                                                 )}

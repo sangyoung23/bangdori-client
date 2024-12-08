@@ -318,7 +318,22 @@ const BarRegistration = () => {
                 [key]: selectedItem.value,
             }))
         }
+
+    const { open: numberVaild } = useAlert({
+        icon: 'error',
+        title: '값오류',
+        text: '해당 값은 숫자값만 입력이 가능합니다.',
+    })
     const handleInputChange = (key: string) => (inputValue: string) => {
+        if (
+            (key === 'salePrice' ||
+                key == 'depositTotal' ||
+                key == 'rentTotal') &&
+            isNaN(Number(inputValue))
+        ) {
+            return numberVaild()
+        }
+
         setProdValues(prevValues => ({
             ...prevValues,
             [key]: inputValue,
@@ -334,7 +349,68 @@ const BarRegistration = () => {
     const { postFormData } = useAxios()
     const navigate = useNavigate()
 
+    const { open: tradeTypeValid } = useAlert({
+        icon: 'error',
+        title: '거래방식',
+        text: '거래방식은 필수입니다',
+    })
+    const { open: typeValid } = useAlert({
+        icon: 'error',
+        title: '거래종류',
+        text: '거래종류는 필수입니다',
+    })
+
+    const { open: titleValid } = useAlert({
+        icon: 'error',
+        title: '매물명',
+        text: '매물명은 필수입니다.',
+    })
+
+    const { open: phonNo1Valid } = useAlert({
+        icon: 'error',
+        title: '연락처1',
+        text: '연락처1은 필수입니다.',
+    })
+    const { open: salePriceValid } = useAlert({
+        icon: 'error',
+        title: '매매금액',
+        text: '매매금액은 필수입니다.',
+    })
+    const { open: depositTotalValid } = useAlert({
+        icon: 'error',
+        title: '전체보증금',
+        text: '전체보증금는 필수입니다.',
+    })
+
+    const { open: rentTotalValid } = useAlert({
+        icon: 'error',
+        title: '전체임대료',
+        text: '전체임대료는 필수입니다.',
+    })
+
     async function addProdReg() {
+        if (prodValues.type === '') {
+            return typeValid()
+        }
+        if (prodValues.tradeType === '') {
+            return tradeTypeValid()
+        }
+        if (prodValues.title === '') {
+            return titleValid()
+        }
+        if (prodValues.phonNo1 === '') {
+            return phonNo1Valid()
+        }
+        if (prodValues.salePrice === '') {
+            return salePriceValid()
+        }
+
+        if (prodValues.depositTotal === '') {
+            return depositTotalValid()
+        }
+        if (prodValues.rentTotal === '') {
+            return rentTotalValid()
+        }
         const formData = new FormData()
 
         formData.append(
@@ -415,6 +491,7 @@ const BarRegistration = () => {
                                             <ARadioButtonGroup
                                                 items={codeItems['PR001']}
                                                 fontSize={'0.8rem'}
+                                                value={prodValues.type}
                                                 onChange={handleRadioChange(
                                                     'type',
                                                 )}
@@ -424,6 +501,7 @@ const BarRegistration = () => {
                                         <Cell>
                                             <ARadioButtonGroup
                                                 items={codeItems['PR002']}
+                                                value={prodValues.tradeType}
                                                 onChange={handleRadioChange(
                                                     'tradeType',
                                                 )}
@@ -436,6 +514,7 @@ const BarRegistration = () => {
                                             <AInput
                                                 width="100%"
                                                 placeholder="매물명"
+                                                value={prodValues.title}
                                                 onChange={handleInputChange(
                                                     'title',
                                                 )}
@@ -446,6 +525,7 @@ const BarRegistration = () => {
                                             <AInput
                                                 width="100%"
                                                 placeholder="세대호수"
+                                                value={prodValues.unitNo}
                                                 onChange={handleInputChange(
                                                     'unitNo',
                                                 )}
@@ -458,6 +538,7 @@ const BarRegistration = () => {
                                             <AInput
                                                 width="100%"
                                                 placeholder="현관비번"
+                                                value={prodValues.entrancePwd}
                                                 onChange={handleInputChange(
                                                     'entrancePwd',
                                                 )}
@@ -468,6 +549,7 @@ const BarRegistration = () => {
                                             <AInput
                                                 width="100%"
                                                 placeholder="연락처1"
+                                                value={prodValues.phonNo1}
                                                 onChange={handleInputChange(
                                                     'phonNo1',
                                                 )}
@@ -480,6 +562,7 @@ const BarRegistration = () => {
                                             <AInput
                                                 width="100%"
                                                 placeholder="세대비번"
+                                                value={prodValues.unitPwd}
                                                 onChange={handleInputChange(
                                                     'unitPwd',
                                                 )}
@@ -490,6 +573,7 @@ const BarRegistration = () => {
                                             <AInput
                                                 width="100%"
                                                 placeholder="연락처2"
+                                                value={prodValues.phonNo2}
                                                 onChange={handleInputChange(
                                                     'phonNo2',
                                                 )}
@@ -511,6 +595,7 @@ const BarRegistration = () => {
                                             <AInput
                                                 width="100%"
                                                 placeholder="매매금액"
+                                                value={prodValues.salePrice}
                                                 onChange={handleInputChange(
                                                     'salePrice',
                                                 )}
@@ -525,6 +610,7 @@ const BarRegistration = () => {
                                             <AInput
                                                 width="100%"
                                                 placeholder="전체보증금"
+                                                value={prodValues.depositTotal}
                                                 onChange={handleInputChange(
                                                     'depositTotal',
                                                 )}
@@ -537,6 +623,7 @@ const BarRegistration = () => {
                                             <AInput
                                                 width="100%"
                                                 placeholder="전체보증금"
+                                                value={prodValues.rentTotal}
                                                 onChange={handleInputChange(
                                                     'rentTotal',
                                                 )}
@@ -566,9 +653,11 @@ const BarRegistration = () => {
                                             <AInput
                                                 width="100%"
                                                 placeholder="도로명주소"
+                                                value={prodValues.prodRoadAddr}
                                                 onChange={handleInputChange(
                                                     'prodRoadAddr',
                                                 )}
+                                                disabled={true}
                                             />
                                         </Cell>
                                     </tr>
@@ -578,9 +667,11 @@ const BarRegistration = () => {
                                             <AInput
                                                 width="100%"
                                                 placeholder="지번주소"
+                                                value={prodValues.prodAddr}
                                                 onChange={handleInputChange(
                                                     'prodAddr',
                                                 )}
+                                                disabled={true}
                                             />
                                         </Cell>
                                     </tr>
@@ -595,6 +686,7 @@ const BarRegistration = () => {
                                         <Cell>
                                             <ATextarea
                                                 width={'100%'}
+                                                value={prodValues.etc}
                                                 onChange={handleInputChange(
                                                     'etc',
                                                 )}

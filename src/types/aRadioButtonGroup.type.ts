@@ -2,6 +2,7 @@ import { SelectObjectType } from './select'
 
 export interface ARadioButtonGroupProps {
     items: SelectObjectType[]
+    value?: string
     defaultValue?: SelectObjectType
     cols?: number
     w?: string

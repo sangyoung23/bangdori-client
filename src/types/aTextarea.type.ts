@@ -1,5 +1,6 @@
 export interface ATextareaProps {
     width?: string
+    value?: string
     iconType?: 'user' | 'password' | 'search' | 'name'
     rows?: number
     cols?: number

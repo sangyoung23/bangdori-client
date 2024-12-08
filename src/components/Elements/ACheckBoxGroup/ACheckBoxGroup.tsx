@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faCheck } from '@fortawesome/free-solid-svg-icons'
 import { SelectObjectType } from 'types/select'
@@ -11,6 +11,7 @@ import {
 
 const ACheckBoxGroup: React.FC<ACheckBoxGroupProps> = ({
     items,
+    value = [],
     defaultValues = [],
     cols,
     w = '100%',
@@ -24,8 +25,12 @@ const ACheckBoxGroup: React.FC<ACheckBoxGroupProps> = ({
     designAlign = 'center',
     onChange,
 }) => {
-    const [selectedValues, setSelectedValues] =
-        useState<SelectObjectType[]>(defaultValues)
+    const [selectedValues, setSelectedValues] = useState<string[]>(
+        value || defaultValues.map(item => item.value),
+    )
+    useEffect(() => {
+        setSelectedValues(value) // value 변경 시 상태 업데이트
+    }, [value])
 
     const flex = cols
         ? `0 0 calc((100% - ${cols - 1} * 2px) / ${cols})`
@@ -49,14 +54,19 @@ const ACheckBoxGroup: React.FC<ACheckBoxGroupProps> = ({
         const clickedItem = items.find(item => item.value === value)
         if (!clickedItem) return
 
-        const isSelected = selectedValues.some(item => item.value === value)
+        const isSelected = selectedValues.includes(value)
         const updatedValues = isSelected
-            ? selectedValues.filter(item => item.value !== value) // 선택 해제
-            : [...selectedValues, clickedItem] // 선택 추가
+            ? selectedValues.filter(item => item !== value)
+            : [...selectedValues, value]
 
         setSelectedValues(updatedValues)
+
+        // selectedValues를 SelectObjectType[]으로 변환하여 onChange 호출
+        const selectedItems = items.filter(item =>
+            updatedValues.includes(item.value),
+        )
         if (onChange) {
-            onChange(updatedValues)
+            onChange(selectedItems)
         }
     }
 
@@ -77,18 +87,15 @@ const ACheckBoxGroup: React.FC<ACheckBoxGroupProps> = ({
                     isLastInRow={isLastInRow(index)}
                     isLastRowItem={isLastRowItem(index)}
                 >
-                    {selectedValues.some(
-                        selectedItem => selectedItem.value === item.value,
-                    ) && (
+                    {selectedValues.includes(item.value) && (
                         <FontAwesomeIcon
                             style={{ color: '#5047c1', marginRight: '5px' }}
                             icon={faCheck}
                         />
                     )}
-                    {showRadio &&
-                        !selectedValues.some(
-                            selectedItem => selectedItem.value === item.value,
-                        ) && <RadioIcon />}
+                    {showRadio && !selectedValues.includes(item.value) && (
+                        <RadioIcon />
+                    )}
                     <span>{item.text}</span>
                 </CheckBoxItem>
             ))}

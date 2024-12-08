@@ -2,6 +2,7 @@ import { SelectObjectType } from 'types/select'
 
 export interface ACheckBoxGroupProps {
     items: SelectObjectType[]
+    value: string[]
     defaultValues?: SelectObjectType[]
     cols?: number
     w?: string

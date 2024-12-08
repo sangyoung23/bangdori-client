@@ -349,7 +349,7 @@ function Home() {
     const handleInputChange = (value: string) => {
         setSearchText(value)
     }
-
+    console.log(rowData, '?')
     return (
         <>
             <Header handleInputChange={handleInputChange} />

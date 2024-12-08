@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faCheck } from '@fortawesome/free-solid-svg-icons'
 import { SelectObjectType } from 'types/select'
@@ -12,6 +12,7 @@ import {
 // Component
 const ARadioButtonGroup: React.FC<ARadioButtonGroupProps> = ({
     items,
+    value,
     defaultValue,
     cols,
     w = '100%',
@@ -25,10 +26,15 @@ const ARadioButtonGroup: React.FC<ARadioButtonGroupProps> = ({
     fontSize = '1rem',
     onChange,
 }) => {
-    const [selectedValue, setSelectedValue] = useState<SelectObjectType | null>(
-        defaultValue || null,
-    )
+    const [selectedValue, setSelectedValue] = useState<string | null>()
 
+    useEffect(() => {
+        if (value) {
+            setSelectedValue(value)
+        } else if (defaultValue) {
+            setSelectedValue(defaultValue.value)
+        }
+    }, [value, defaultValue])
     const flex = cols
         ? `0 0 calc((100% - ${cols - 1} * 2px) / ${cols})`
         : '1 1 0'
@@ -40,7 +46,7 @@ const ARadioButtonGroup: React.FC<ARadioButtonGroupProps> = ({
         const clickedItem = items.find(item => item.value === value)
         if (!clickedItem) return
 
-        setSelectedValue(clickedItem)
+        setSelectedValue(clickedItem.value)
         if (onChange) {
             onChange(clickedItem)
         }
@@ -61,7 +67,7 @@ const ARadioButtonGroup: React.FC<ARadioButtonGroupProps> = ({
                     disabled={disabled}
                     fontSize={fontSize}
                 >
-                    <RadioIcon selected={selectedValue?.value === item.value} />
+                    <RadioIcon selected={selectedValue === item.value} />
                     <span>{item.text}</span>
                 </RadioButtonItem>
             ))}

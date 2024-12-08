@@ -15,6 +15,7 @@ import {
 
 const ATextarea: React.FC<ATextareaProps> = ({
     width = '250px',
+    value,
     iconType,
     onChange,
     placeholder = '여기에 내용을 입력하세요.',
@@ -42,7 +43,7 @@ const ATextarea: React.FC<ATextareaProps> = ({
     const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
         if (disabled) return
         if (onChange) {
-            onChange(e.target.value)
+            onChange(e.target.value) // 변경된 텍스트를 부모로 전달
         }
     }
 
@@ -83,6 +84,7 @@ const ATextarea: React.FC<ATextareaProps> = ({
             <TextareaContainer disabled={disabled}>
                 {renderIcon()}
                 <StyledTextarea
+                    value={value}
                     placeholder={placeholder}
                     maxLength={maxLength}
                     disabled={disabled}
