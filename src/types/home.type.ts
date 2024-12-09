@@ -1,10 +1,7 @@
 export interface ResultListType {
-    seqNo: string
     commCd: string
     dtlCd: string
     cdNm: string
-    ord: string
-    useYn: string
 }
 
 export interface DataType {
@@ -15,6 +12,9 @@ export interface DataType {
     entrancePwd: string
     etc: string
     monthlyRent: string
+    depositAndMonthlyRent: string
+    salePricdAndDepoAndRent: string
+    depositAndMonthlyRentAndPreFee: string
     moveInCd: string
     phoneNo1: string
     phoneNo2: string

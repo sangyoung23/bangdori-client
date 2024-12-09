@@ -3,6 +3,7 @@ import {
     RowSelectionOptions,
     SelectionChangedEvent,
     GridOptions,
+    RowClickedEvent,
 } from 'ag-grid-community'
 import './grid.styles.css'
 import React, { useMemo, useRef, useEffect, useState } from 'react'
@@ -22,12 +23,12 @@ const Grid: React.FC<PropsType> = ({
     editable = false,
     resizable = true,
     onselectionchange,
+    onRowClick,
 }) => {
     const gridRef = useRef<AgGridReact>(null)
     const gridContainerRef = useRef<HTMLDivElement>(null)
     const [gridHeight, setGridHeight] = useState('650px')
 
-    // 그리드 옵션 정의
     const defaultColDef = useMemo<ColDef>(() => {
         return {
             filter: filter,
@@ -82,6 +83,11 @@ const Grid: React.FC<PropsType> = ({
         onselectionchange?.(row)
     }
 
+    const handleRowClick = (event: RowClickedEvent) => {
+        const row = event.data
+        onRowClick?.(row)
+    }
+
     return (
         <div
             ref={gridContainerRef}
@@ -97,6 +103,7 @@ const Grid: React.FC<PropsType> = ({
                     params.api.sizeColumnsToFit()
                 }}
                 onSelectionChanged={handleSelectionChanged}
+                onRowClicked={handleRowClick}
             />
         </div>
     )

@@ -1,13 +1,16 @@
 import React from 'react'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faHouse } from '@fortawesome/free-solid-svg-icons'
-import { Link } from 'react-router-dom'
-import { NavBars, PageDiv, EmptyDiv } from './Header.styles'
+import { Link, useLocation } from 'react-router-dom'
+import { NavBars, PageDiv, EmptyDiv, Img } from './Header.styles'
 import { HeaderProps } from 'types/header.type'
+import bangdori from 'assets/img/방도리로고.png'
 import AInput from 'components/Elements/AInput/AInput'
 import UserDropdown from 'components/Elements/UserDropDown/UserDropdown'
 
 const Header: React.FC<HeaderProps> = ({ handleInputChange }) => {
+    const location = useLocation()
+
+    const searchInputPages = ['/', '/map']
+
     const styles = {
         icon: {
             paddingRight: '10px',
@@ -27,14 +30,16 @@ const Header: React.FC<HeaderProps> = ({ handleInputChange }) => {
         <NavBars>
             <EmptyDiv>
                 <Link style={styles.link} to="/">
-                    <FontAwesomeIcon style={styles.icon} icon={faHouse} />
+                    <Img src={bangdori} alt="로고" />
                 </Link>
-                <AInput
-                    onChange={handleInputChange}
-                    type="text"
-                    iconType="search"
-                    width="300px"
-                />
+                {searchInputPages.includes(location.pathname) && (
+                    <AInput
+                        onChange={handleInputChange}
+                        type="text"
+                        iconType="search"
+                        width="300px"
+                    />
+                )}
                 <PageDiv>
                     <Link style={styles.link} to="/">
                         매물관리

@@ -1,15 +1,16 @@
-import React from 'react'
 import AInput from 'components/Elements/AInput/AInput'
 import AButton from 'components/Elements/AButton/AButton'
 import logo from 'assets/img/logo.png'
+import bangdori from 'assets/img/방도리로고.png'
 
 import {
     Wrapper,
-    Title,
+    Logo,
     Form,
     LeftSection,
     RightSection,
     Img,
+    LoginBtnDiv,
 } from './Login.styles'
 
 const Login = () => {
@@ -17,7 +18,7 @@ const Login = () => {
         <Wrapper>
             <Form>
                 <LeftSection>
-                    <Title>Bangdori</Title>
+                    <Logo src={bangdori} alt="logo" />
                     <AInput
                         label="아이디"
                         type="text"
@@ -32,7 +33,9 @@ const Login = () => {
                         width="100%"
                         placeholder="비밀번호를 입력 해주세요."
                     />
-                    <AButton>로그인</AButton>
+                    <LoginBtnDiv>
+                        <AButton>로그인</AButton>
+                    </LoginBtnDiv>
                 </LeftSection>
                 <RightSection>
                     <Img src={logo} alt="logo" />

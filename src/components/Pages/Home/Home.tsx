@@ -43,8 +43,8 @@ function Home() {
     const [filters, setFilters] = useState<Record<string, string[]>>({})
     const [searchText, setSearchText] = useState('')
     const [rangeFilter, setRangeFilter] = useState({
-        deposit: { min: 0, max: 10000 },
-        monthlyRent: { min: 0, max: 200 },
+        deposit: { min: 0, max: 99999 },
+        monthlyRent: { min: 0, max: 99999 },
     })
 
     const { get, post } = useAxios()
@@ -106,63 +106,106 @@ function Home() {
     const [headers] = useState<ColDef[]>([
         {
             field: 'prodNo',
-            flex: 1,
-            minWidth: 100,
+            // flex: 1,
+            // minWidth: 100,
             headerName: '매물번호',
-            width: 90,
+            width: 100,
         },
         {
             field: 'title',
-            flex: 1,
-            minWidth: 100,
+            // flex: 1,
+            // minWidth: 100,
             headerName: '매물명',
-        },
-        {
-            field: 'depositAndMonthlyRent',
-            flex: 1,
-            minWidth: 100,
-            headerName: '보증금/월세',
             width: 150,
         },
         {
+            field: 'depositAndMonthlyRent',
+            // flex: 1,
+            // minWidth: 100,
+            headerName: '금액',
+            width: 270,
+            valueGetter: params => {
+                const tradeType = params.data.tradeType
+                const item = params.data
+
+                if (['10', '20', '30', '40'].includes(tradeType)) {
+                    return item.depositAndMonthlyRent
+                } else if (tradeType === '50') {
+                    return item.salePricdAndDepoAndRent
+                } else if (tradeType === '60') {
+                    return item.depositAndMonthlyRentAndPreFee
+                }
+
+                return ''
+            },
+        },
+        {
             field: 'entrancePwd',
-            flex: 1,
-            minWidth: 130,
+            // flex: 1,
+            // minWidth: 130,
             headerName: '비밀번호(세대)',
-            width: 130,
+            width: 120,
         },
         {
             field: 'unitPwd',
-            flex: 1,
-            minWidth: 130,
+            // flex: 1,
+            // minWidth: 130,
             headerName: '비밀번호(현관)',
-            width: 130,
+            width: 120,
         },
         {
             field: 'prodAddr',
-            flex: 1,
-            minWidth: 100,
+            // flex: 1,
+            // minWidth: 100,
             headerName: '주소',
-            width: 320,
+            width: 350,
         },
         {
             field: 'phoneNo1',
-            flex: 1,
-            minWidth: 100,
+            // flex: 1,
+            // minWidth: 100,
             headerName: '연락처1',
-            width: 130,
+            width: 160,
+            valueFormatter: params => {
+                const phoneNumber = params.value
+                if (!phoneNumber) return ''
+
+                const cleaned = phoneNumber.replace(/[^\d]/g, '')
+
+                if (cleaned.length === 10) {
+                    return cleaned.replace(/(\d{3})(\d{3})(\d{4})/, '$1-$2-$3')
+                } else if (cleaned.length === 11) {
+                    return cleaned.replace(/(\d{3})(\d{4})(\d{4})/, '$1-$2-$3')
+                }
+
+                return phoneNumber
+            },
         },
         {
             field: 'phoneNo2',
-            flex: 1,
-            minWidth: 100,
+            // flex: 1,
+            // minWidth: 100,
             headerName: '연락처2',
-            width: 130,
+            width: 160,
+            valueFormatter: params => {
+                const phoneNumber = params.value
+                if (!phoneNumber) return ''
+
+                const cleaned = phoneNumber.replace(/[^\d]/g, '')
+
+                if (cleaned.length === 10) {
+                    return cleaned.replace(/(\d{3})(\d{3})(\d{4})/, '$1-$2-$3')
+                } else if (cleaned.length === 11) {
+                    return cleaned.replace(/(\d{3})(\d{4})(\d{4})/, '$1-$2-$3')
+                }
+
+                return phoneNumber
+            },
         },
         {
             field: 'etc',
-            flex: 1,
-            minWidth: 100,
+            // flex: 1,
+            // minWidth: 100,
             headerName: '기타정보',
             width: 340,
         },
@@ -181,8 +224,8 @@ function Home() {
 
     useEffect(() => {
         const filteredData = rowData.filter(item => {
-            const deposit = parseFloat(item.deposit || '0')
-            const rent = parseFloat(item.monthlyRent || '0')
+            const deposit = item.deposit ? Number(item.deposit) : 0
+            const rent = item.monthlyRent ? Number(item.monthlyRent) : 0
 
             const isWithinDepositRange =
                 deposit >= rangeFilter.deposit.min &&
@@ -206,9 +249,7 @@ function Home() {
                     const mappedKey = COMM_CODE_MAP[key]
                     const itemValue = item[mappedKey]
 
-                    // PR008 처리를 다르게
                     if (key === 'PR008') {
-                        // remarkCd는 배열이기 때문에 배열의 요소가 selectedValues에 포함되면 통과
                         return (
                             selectedValues.length === 0 ||
                             selectedValues.some(value =>
@@ -253,12 +294,22 @@ function Home() {
         setSelectedItem(row)
     }
 
+    const handleRowClick = (item: unknown) => {
+        const row = item as DataType
+
+        if (row.prodAddr) {
+            navigate('/map', {
+                state: { item: row.prodAddr },
+            })
+        }
+    }
+
     const handleCrrection = () => {
         if (selectedItem.length === 0) {
             open()
             return
         }
-        const itemToUpdate = { ...selectedItem[0], CHG_RESN: 'U' }
+        const itemToUpdate = { ...selectedItem[0], chgResn: 'U' }
 
         switch (selectedItem[0].type) {
             case '10':
@@ -288,7 +339,7 @@ function Home() {
             return
         }
 
-        const itemToCopy = { ...selectedItem[0], CHG_RESN: 'C' }
+        const itemToCopy = { ...selectedItem[0], chgResn: 'C' }
 
         switch (selectedItem[0].type) {
             case '10':
@@ -349,7 +400,7 @@ function Home() {
     const handleInputChange = (value: string) => {
         setSearchText(value)
     }
-    console.log(rowData, '?')
+
     return (
         <>
             <Header handleInputChange={handleInputChange} />
@@ -358,7 +409,7 @@ function Home() {
                     <ARangeSelector
                         onChange={range => handleRangeChange('deposit', range)}
                         min={0}
-                        max={10000}
+                        max={99999}
                         placeholder="보증금"
                         mr="10px"
                     />
@@ -367,7 +418,7 @@ function Home() {
                             handleRangeChange('monthlyRent', range)
                         }
                         min={0}
-                        max={200}
+                        max={99999}
                         placeholder="월세"
                         mr="10px"
                     />
@@ -414,6 +465,7 @@ function Home() {
                     </AButton>
                 </BtnDiv>
                 <Grid
+                    onRowClick={handleRowClick}
                     onselectionchange={handleSelectionCheckBox}
                     items={filteredData}
                     columns={headers}

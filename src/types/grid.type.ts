@@ -10,4 +10,5 @@ export interface PropsType {
     editable?: boolean
     resizable?: boolean
     onselectionchange?: (row: unknown[]) => void
+    onRowClick?: (row: unknown) => void
 }

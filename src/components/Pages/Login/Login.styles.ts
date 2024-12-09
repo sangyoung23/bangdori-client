@@ -71,3 +71,14 @@ export const Img = styled.img`
     object-fit: contain;
     border-radius: 15px;
 `
+
+export const Logo = styled.img`
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+`
+
+export const LoginBtnDiv = styled.div`
+    display: flex;
+    justify-content: right;
+`
