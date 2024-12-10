@@ -19,8 +19,8 @@ export const useAlert = ({ icon, title, text }: AlertType) => {
         })
     }
 
-    function confirm() {
-        MySwal.fire({
+    async function confirm(callback?: any): Promise<any> {
+        return MySwal.fire({
             icon: icon,
             title: title,
             text: text,
@@ -29,6 +29,10 @@ export const useAlert = ({ icon, title, text }: AlertType) => {
             cancelButtonText: '아니오',
             confirmButtonColor: '#429f50',
             cancelButtonColor: '#d33',
+        }).then(() => {
+            if (callback) {
+                callback()
+            }
         })
     }
 

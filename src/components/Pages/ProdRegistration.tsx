@@ -14,6 +14,8 @@ import { SelectObjectType } from 'types/select'
 import Loader from 'components/Elements/Loader/Loader'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useAlert } from 'components/Elements/Alert/Alert'
+import axios from 'axios'
+import Swal from 'sweetalert2'
 
 const Wrapper = styled.div`
     display: flex;
@@ -158,11 +160,9 @@ const RemoveButton = styled.button`
     align-items: center;
 `
 
-interface ResultType {
-    LIST: {
-        [key: string]: ResultListType[]
-    }
-}
+// interface GetImgSrcResponse {
+//     LIST: string[]
+// }
 
 interface ResultListType {
     seqNo: string
@@ -220,9 +220,13 @@ const ProdRegistration = () => {
         Record<string, SelectObjectType[]>
     >({})
     const [flag, setFlag] = useState(false)
-    const [chgResn, setChgResn] = useState('')
+    const [mode, setMode] = useState('')
+    const [prevProdNo, setPrevProdNo] = useState('')
     const { setSession, getSession } = useSession()
     const location = useLocation()
+
+    const { get } = useAxios()
+    const { postFormData } = useAxios()
 
     const [prodValues, setProdValues] = useState<ProdValues>({
         admin: '',
@@ -246,6 +250,18 @@ const ProdRegistration = () => {
         prodAddr: '', //지번주소
         etc: '', //기타
     })
+
+    async function getImgsrcByProdNo(prodNo: number) {
+        const response = await get<string>('/api/product/getImgsrcByProdNo', [
+            { key: 'prodNo', value: String(prodNo) },
+        ])
+
+        if (response.valid && response.result) {
+            const images: string[] = response.result.LIST // LIST를 문자열 배열로 추출
+            setServerFiles(images) // 상태 업데이트
+            console.log('Fetched images:', images) // 확인용 출력
+        }
+    }
     useEffect(() => {
         if (location.state) {
             const {
@@ -306,16 +322,18 @@ const ProdRegistration = () => {
                 bath: bathCd || '', // 욕실 수
             }))
 
-            console.log('실행되긴 한건지./..')
-            setChgResn(CHG_RESN)
+            //수정/복사 코드 세팅
+            setMode(CHG_RESN)
+
+            setPrevProdNo(prodNo)
+
+            // 사진 경로 가져오기
+            if (CHG_RESN === 'U') {
+                getImgsrcByProdNo(prodNo)
+            }
         }
     }, [location.state])
 
-    useEffect(() => {
-        console.log('prodValues after update:', prodValues) // 상태 값 변경 후 로그
-    }, [prodValues])
-
-    console.log('과연 ', prodValues)
     useEffect(() => {
         //코드 정보 세팅
         async function getCommCode() {
@@ -360,6 +378,7 @@ const ProdRegistration = () => {
     }, [])
 
     const [uploadedFiles, setUploadedFiles] = useState<File[]>([])
+    const [serverFiles, setServerFiles] = useState<string[]>([])
 
     // 파일 업로드 핸들러
     const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -367,9 +386,39 @@ const ProdRegistration = () => {
         setUploadedFiles(prevFiles => [...prevFiles, ...files]) // 기존 파일 뒤에 추가
     }
 
-    // 이미지 삭제 핸들러
+    const { confirm } = useAlert({
+        icon: 'warning', // 아이콘 설정
+        title: '사진 삭제', // 타이틀
+        text: '기존 사진 파일을 삭제하시겠습니까?', // 메시지
+    })
+    const { post } = useAxios()
+    const handleRemoveServerImage = async (filePath: string) => {
+        try {
+            confirm(async () => {
+                // 서버로 파일 삭제 요청 보내기
+
+                const response = await post('/api/product/removeServerImage', {
+                    filePath,
+                })
+
+                if (response.valid) {
+                    // 파일 삭제 성공 시 상태 업데이트
+                    setServerFiles(prevState =>
+                        prevState.filter(file => file !== filePath),
+                    )
+
+                    console.log('파일 삭제 성공')
+                } else {
+                    console.error('파일 삭제 실패')
+                }
+            })
+        } catch (error) {
+            console.error('확인창 처리 중 오류 발생:', error)
+        }
+    }
+
     const handleRemoveImage = (index: number) => {
-        setUploadedFiles(prevFiles => prevFiles.filter((_, i) => i !== index))
+        setUploadedFiles(prev => prev.filter((_, i) => i !== index))
     }
 
     // 셀렉트박스 onChange 핸들러
@@ -419,13 +468,17 @@ const ProdRegistration = () => {
             [key]: inputValue,
         }))
     }
-    const { open } = useAlert({
+    const { open: regOpen } = useAlert({
+        icon: 'success',
+        title: '매물등록',
+        text: '저장이 완료되었습니다.',
+    })
+    const { open: updateOpen } = useAlert({
         icon: 'success',
         title: '매물등록',
         text: '저장이 완료되었습니다.',
     })
 
-    const { postFormData } = useAxios()
     const navigate = useNavigate()
 
     const { open: tradeTypeValid } = useAlert({
@@ -491,6 +544,9 @@ const ProdRegistration = () => {
         }
 
         const formData = new FormData()
+        if (mode === 'U') {
+            formData.append('prodNo', prevProdNo)
+        }
 
         formData.append(
             'productDto',
@@ -532,19 +588,24 @@ const ProdRegistration = () => {
             }),
         )
 
-        // 파일 추가 (이미지 파일)
+        // 파일 추가 (이미지 파일)  새로 추가 된 사진 파일
         uploadedFiles.forEach(file => {
             formData.append('imges', file)
         })
 
         try {
-            const response = await postFormData(
-                '/api/product/addProdReg',
-                formData,
-            )
+            let requestUrl = '/api/product/addProdReg'
+            if (mode === 'U') {
+                requestUrl = '/api/product/udpateProdInfo'
+            }
+            const response = await postFormData(requestUrl, formData)
 
             if (response.valid && response.result) {
-                open()
+                if (mode === 'U') {
+                    updateOpen()
+                } else {
+                    regOpen()
+                }
                 navigate('/', {})
             }
         } catch (error) {
@@ -555,8 +616,6 @@ const ProdRegistration = () => {
     const handleSaveProdInfo = () => {
         addProdReg()
     }
-
-    console.log('chgResn :::   ', chgResn)
 
     return (
         <>
@@ -685,6 +744,7 @@ const ProdRegistration = () => {
                                             <AInput
                                                 width="48%"
                                                 placeholder="보증금"
+                                                value={prodValues.deposit}
                                                 value={
                                                     // chgResn != ''
                                                     prodValues.deposit
@@ -844,30 +904,51 @@ const ProdRegistration = () => {
                                                 style={{ display: 'flex' }}
                                             />
                                             <ImageContainer id="imageContainer">
-                                                {uploadedFiles.length > 0 &&
-                                                    uploadedFiles.map(
-                                                        (file, index) => (
-                                                            <ImageWrapper
-                                                                key={index}
+                                                {serverFiles.map(
+                                                    (filePath, index) => (
+                                                        <ImageWrapper
+                                                            key={`server-${index}`}
+                                                        >
+                                                            <ImagePreview
+                                                                src={filePath}
+                                                                alt={`Server File ${index}`}
+                                                            />
+                                                            <RemoveButton
+                                                                onClick={() =>
+                                                                    handleRemoveServerImage(
+                                                                        filePath,
+                                                                    )
+                                                                }
                                                             >
-                                                                <ImagePreview
-                                                                    src={URL.createObjectURL(
-                                                                        file,
-                                                                    )}
-                                                                    alt="Uploaded"
-                                                                />
-                                                                <RemoveButton
-                                                                    onClick={() =>
-                                                                        handleRemoveImage(
-                                                                            index,
-                                                                        )
-                                                                    }
-                                                                >
-                                                                    X
-                                                                </RemoveButton>
-                                                            </ImageWrapper>
-                                                        ),
-                                                    )}
+                                                                X
+                                                            </RemoveButton>
+                                                        </ImageWrapper>
+                                                    ),
+                                                )}
+
+                                                {uploadedFiles.map(
+                                                    (file, index) => (
+                                                        <ImageWrapper
+                                                            key={`uploaded-${index}`}
+                                                        >
+                                                            <ImagePreview
+                                                                src={URL.createObjectURL(
+                                                                    file,
+                                                                )}
+                                                                alt="Uploaded File"
+                                                            />
+                                                            <RemoveButton
+                                                                onClick={() =>
+                                                                    handleRemoveImage(
+                                                                        index,
+                                                                    )
+                                                                }
+                                                            >
+                                                                X
+                                                            </RemoveButton>
+                                                        </ImageWrapper>
+                                                    ),
+                                                )}
                                             </ImageContainer>
                                         </Cell>
                                     </tr>
@@ -876,9 +957,9 @@ const ProdRegistration = () => {
 
                             <div style={{ textAlign: 'center' }}>
                                 <AButton onClick={handleSaveProdInfo}>
-                                    {chgResn === ''
+                                    {mode === ''
                                         ? '저장하기'
-                                        : chgResn === 'U'
+                                        : mode === 'U'
                                         ? '수정하기'
                                         : '저장하기'}
                                 </AButton>
