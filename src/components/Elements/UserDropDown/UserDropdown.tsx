@@ -14,7 +14,7 @@ import {
     UserName,
     UserEmail,
 } from './UserDropdown.styles'
-import userImg from 'assets/img/원숭이.jpg'
+import userImg from 'assets/img/monkey.jpg'
 import AModal from 'components/Elements/AModal/AModal'
 import AInput from 'components/Elements/AInput/AInput'
 

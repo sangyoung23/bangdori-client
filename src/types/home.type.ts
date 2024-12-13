@@ -1,9 +1,3 @@
-export interface ResultListType {
-    commCd: string
-    dtlCd: string
-    cdNm: string
-}
-
 export interface DataType {
     bathCd: string
     deposit: string

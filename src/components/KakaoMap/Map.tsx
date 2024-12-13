@@ -6,7 +6,8 @@ import { useEffect, useState } from 'react'
 import { useSession } from 'api/Session'
 import { formatDate, formatPhoneNumber } from 'components/Comm/Formatter'
 import { useAxios } from 'api/Axios'
-import { ResultListType, DataType } from 'types/home.type'
+import { DataType } from 'types/home.type'
+import { CommCodesType } from 'types/commCodes.type'
 import { useLocation } from 'react-router-dom'
 import { SelectObjectType } from 'types/select'
 import { useAlert } from 'components/Elements/Alert/Alert'
@@ -60,7 +61,7 @@ const Map = () => {
     })
 
     const mapCommCodeToSelectOptions = (
-        codeList: ResultListType[],
+        codeList: CommCodesType[],
     ): SelectObjectType[] =>
         codeList.map(item => ({
             text: item.cdNm,

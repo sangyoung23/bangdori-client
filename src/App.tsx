@@ -1,5 +1,5 @@
 import 'App.css'
-import { Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes } from 'react-router-dom'
 import Loader from 'components/Elements/Loader/Loader'
 import Login from 'components/Pages/Login/Login'
 import Home from 'components/Pages/Home/Home'
@@ -13,24 +13,19 @@ const App = () => {
         <>
             <Loader />
             <Routes>
-                {/* <Route path="/" element={<Navigate to="/login" />} />
-                <Route path="/login" element={<Login />} /> */}
+                {/* 로그인 시 로그인 화면으로 리다이렉트 */}
+                <Route path="/" element={<Navigate to="/login" />} />
                 <Route path="/login" element={<Login />} />
-                {/* 매물관리 */}
-                <Route path="/" element={<Home />} />
-                {/* 맵검색 */}
+                <Route path="/home" element={<Home />} />
                 <Route path="/map" element={<Map />} />
-                {/* 매물등록 */}
                 <Route
                     path="/product/registration"
                     element={<ProdRegistration />}
                 />
-                {/* 매매등록 */}
                 <Route
                     path="/bargain/registration"
                     element={<BarRegistration />}
                 />
-                {/* 임대등록 */}
                 <Route
                     path="/rent/registration"
                     element={<RentRegistration />}

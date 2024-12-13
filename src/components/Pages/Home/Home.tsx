@@ -5,7 +5,8 @@ import { SelectObjectType } from 'types/select'
 import { ColDef } from 'ag-grid-community'
 import { CommDiv, BtnDiv, Container } from './Home.styles'
 import { useAlert } from 'components/Elements/Alert/Alert'
-import { ResultListType, DataType } from 'types/home.type'
+import { DataType } from 'types/home.type'
+import { CommCodesType } from 'types/commCodes.type'
 import { useNavigate } from 'react-router-dom'
 
 import Grid from 'components/Grid/Grid'
@@ -15,7 +16,7 @@ import ARangeSelector from 'components/Elements/ARangeSelector/ARangeSelector'
 import AButton from 'components/Elements/AButton/AButton'
 
 const mapCommCodeToSelectOptions = (
-    codeList: ResultListType[],
+    codeList: CommCodesType[],
 ): SelectObjectType[] =>
     codeList.map(item => ({
         text: item.cdNm,
@@ -76,16 +77,14 @@ function Home() {
     }
 
     useEffect(() => {
-        // TODO
-        // 로그인이 성공 했을 때 공통코드 api 호출 후 session에 담기
         async function getCommCode() {
-            const response = await get<ResultListType>(
+            const response = await get<CommCodesType>(
                 '/api/comm/code/commCodes',
             )
             selectProduct()
 
             if (response.valid && response.result) {
-                setSession(response.result.LIST)
+                setSession('commCodes', response.result.LIST)
 
                 const processedCodeItems = COMM_CODE_TYPES.reduce(
                     (acc, codeType) => {

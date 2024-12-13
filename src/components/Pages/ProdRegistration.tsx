@@ -745,11 +745,6 @@ const ProdRegistration = () => {
                                                 width="48%"
                                                 placeholder="보증금"
                                                 value={prodValues.deposit}
-                                                value={
-                                                    // chgResn != ''
-                                                    prodValues.deposit
-                                                    // : ''
-                                                }
                                                 onChange={handleInputChange(
                                                     'deposit',
                                                 )}

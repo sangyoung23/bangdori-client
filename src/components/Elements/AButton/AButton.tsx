@@ -2,6 +2,7 @@ import { Button } from './AButton.styles'
 import { AButtonPropsType } from 'types/aButton.type'
 
 const AButton = ({
+    type,
     children,
     disabled,
     mr,
@@ -9,7 +10,13 @@ const AButton = ({
     onClick,
 }: AButtonPropsType) => {
     return (
-        <Button width={width} mr={mr} disabled={disabled} onClick={onClick}>
+        <Button
+            type={type}
+            width={width}
+            mr={mr}
+            disabled={disabled}
+            onClick={onClick}
+        >
             {children}
         </Button>
     )

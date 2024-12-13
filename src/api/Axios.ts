@@ -20,21 +20,35 @@ export const useAxios = () => {
         [open],
     )
 
-    const authHeaders = useCallback(() => {
-        const token = sessionStorage.getItem('auth-token')
-        return token ? { Authorization: token } : {}
+    // 로그인 요청일 경우 Authorization 헤더를 비우고, 그 외 요청에서 토큰을 추가하는 함수
+    const authHeaders = useCallback((isLoginRequest = false) => {
+        if (isLoginRequest) {
+            return {}
+        }
+
+        let token = sessionStorage.getItem('auth-token')
+
+        if (!token) {
+            return {}
+        }
+        token = token.replace(/"/g, '')
+        return { Authorization: `Bearer ${token}` }
     }, [])
 
     // 일반적인 POST 요청
     const post = useCallback(
-        async <T>(endpoint: string, body: object): Promise<APIResponse<T>> => {
+        async <T>(
+            endpoint: string,
+            body: object,
+            isLoginRequest = false,
+        ): Promise<APIResponse<T>> => {
             setIsLoading(true)
             try {
                 const response = await axios.post<ApiResponse<T>>(
                     endpoint,
                     body,
                     {
-                        headers: { ...authHeaders() },
+                        headers: { ...authHeaders(isLoginRequest) },
                     },
                 )
                 return {
@@ -57,6 +71,7 @@ export const useAxios = () => {
         async <T>(
             endpoint: string,
             formData: FormData,
+            isLoginRequest = false,
         ): Promise<APIResponse<T>> => {
             setIsLoading(true)
             try {
@@ -65,7 +80,7 @@ export const useAxios = () => {
                     formData,
                     {
                         headers: {
-                            ...authHeaders(),
+                            ...authHeaders(isLoginRequest),
                         },
                     },
                 )
@@ -88,6 +103,7 @@ export const useAxios = () => {
         async <T>(
             endpoint: string,
             queries: QueryItem[] = [],
+            isLoginRequest = false,
         ): Promise<APIResponse<T>> => {
             setIsLoading(true)
             try {
@@ -98,6 +114,7 @@ export const useAxios = () => {
 
                 const response = await axios.get<ApiResponse<T>>(endpoint, {
                     params,
+                    headers: { ...authHeaders(isLoginRequest) }, // 로그인 요청에서는 Authorization 제외
                 })
 
                 return {
@@ -112,7 +129,7 @@ export const useAxios = () => {
                 setIsLoading(false)
             }
         },
-        [errorHandler],
+        [authHeaders, errorHandler],
     )
 
     return { post, postFormData, get }

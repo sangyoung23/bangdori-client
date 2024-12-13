@@ -2,7 +2,7 @@ import React from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { NavBars, PageDiv, EmptyDiv, Img } from './Header.styles'
 import { HeaderProps } from 'types/header.type'
-import bangdori from 'assets/img/방도리로고.png'
+import logo2 from 'assets/img/bangdoriLogo.png'
 import AInput from 'components/Elements/AInput/AInput'
 import UserDropdown from 'components/Elements/UserDropDown/UserDropdown'
 
@@ -29,8 +29,8 @@ const Header: React.FC<HeaderProps> = ({ handleInputChange }) => {
     return (
         <NavBars>
             <EmptyDiv>
-                <Link style={styles.link} to="/">
-                    <Img src={bangdori} alt="로고" />
+                <Link style={styles.link} to="/home">
+                    <Img src={logo2} alt="로고" />
                 </Link>
                 {searchInputPages.includes(location.pathname) && (
                     <AInput
