@@ -310,7 +310,7 @@ function Home() {
         }
         const itemToUpdate = { ...selectedItem[0], chgResn: 'U' }
 
-        switch (selectedItem[0].type) {
+        switch (selectedItem[0].tradeType) {
             case '10':
             case '20':
             case '30':

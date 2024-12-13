@@ -4,9 +4,9 @@ import Loader from 'components/Elements/Loader/Loader'
 import Login from 'components/Pages/Login/Login'
 import Home from 'components/Pages/Home/Home'
 import Map from 'components/KakaoMap/Map'
-import ProdRegistration from 'components/Pages/ProdRegistration'
-import BarRegistration from 'components/Pages/BarRegistration'
-import RentRegistration from 'components/Pages/RentRegistration'
+import ProdRegistration from 'components/Pages/ProdRegistration/ProdRegistration'
+import BarRegistration from 'components/Pages/BarRegistration/BarRegistration'
+import RentRegistration from 'components/Pages/RentRegistration/RentRegistration'
 
 const App = () => {
     return (

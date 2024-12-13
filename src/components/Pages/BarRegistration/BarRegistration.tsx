@@ -14,190 +14,62 @@ import { SelectObjectType } from 'types/select'
 import Loader from 'components/Elements/Loader/Loader'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useAlert } from 'components/Elements/Alert/Alert'
-import axios from 'axios'
-import Swal from 'sweetalert2'
-
-const Wrapper = styled.div`
-    display: flex;
-    justify-content: center;
-    align-items: flex-start; /* 항목들을 위쪽으로 정렬 */
-    height: 200vh; /* 화면 높이를 2배로 설정 (테스트 용도) */
-`
-const TitleWrapper = styled.div`
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    width: 100%;
-    margin-bottom: 16px; /* 아래쪽에 여백을 추가 */
-`
-
-const ContantWrap = styled.div`
-    width: 80%;
-    height: 100%;
-    margin-top: 2%;
-`
-
-const Title = styled.h1`
-    font-size: 23px;
-    font-weight: 500;
-    -webkit-background-clip: text;
-    text-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-    letter-spacing: 2px;
-    width: 440%;
-`
-
-const Table = styled.table`
-    width: 100%;
-    border-collapse: collapse;
-    border-radius: 8px; /* 테이블 모서리를 둥글게 처리 */
-    background-color: #fafafa; /* 배경색을 부드럽게 설정 */
-    box-shadow: 0px 2px 10px rgba(0, 0, 0, 0.1); /* 테이블에 부드러운 그림자 효과 */
-    margin-top: 40px; /* 테이블과 캡션 사이의 간격 */
-    position: relative; /* 캡션을 absolute로 위치시키기 위한 relative 설정 */
-    margin: 6% 0;
-`
-
-// caption을 좌측 상단에 배치하고, 테이블과 겹치지 않게 10px 위로 설정
-const TableCaption = styled.caption`
-    position: absolute;
-    top: -35px; /* 테이블 위로 10px 떨어지게 설정 */
-    padding: 5px 10px;
-    font-size: 16px;
-    font-weight: bold;
-    color: #747474;
-    border-radius: 5px;
-`
-
-// 기본 셀 스타일 (td와 th에 모두 적용)
-const Cell = styled.td`
-    width: 35%;
-    height: 60px;
-    text-align: center;
-    background-color: #fff; /* 셀 배경색을 하얀색으로 설정 */
-    color: #000;
-    font-size: 14px;
-    line-height: 2;
-    padding: 1% 0.5%;
-`
-
-const CellInput = styled.td`
-    display: flex;
-    justify-content: space-around;
-    align-items: center;
-    width: 100%;
-    height: 60px;
-    text-align: center;
-    background-color: #fff; /* 셀 배경색을 하얀색으로 설정 */
-    color: #000;
-    font-size: 14px;
-    line-height: 2;
-    padding: 1% 0.5%;
-`
-
-// 특별 셀 스타일 (1열, 3열에 적용)
-const SpecialCell = styled(Cell)`
-    width: 14%;
-    background-color: #f9f9f9; /* 특별 셀 배경색 */
-    vertical-align: middle;
-`
-
-const MapCell = styled(Cell)`
-    width: 50%;
-    background-color: #f9f9f9; /* 특별 셀 배경색 */
-    vertical-align: middle;
-`
-const BtnCell = styled(Cell)`
-    text-align: start;
-    padding-left: 10px;
-`
-
-const ImgCell = styled(SpecialCell)`
-    width: 6.5% !important;
-    height: 200px !important;
-`
-
-// 업로드된 이미지들을 슬라이드로 관리할 컨테이너
-const ImageContainer = styled.div`
-    display: inline-flex;
-    gap: 10px;
-    width: 100%;
-    padding: 5px 0;
-    max-width: 100%;
-    flex-direction: row;
-    flex-wrap: wrap;
-`
-
-const ImageWrapper = styled.div`
-    display: inline-block;
-    height: 100px;
-    width: 100px;
-    background-color: #ddd;
-    border-radius: 5px;
-    overflow: hidden;
-    position: relative;
-`
-
-const ImagePreview = styled.img`
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-`
-
-const RemoveButton = styled.button`
-    position: absolute;
-    top: 5px;
-    right: 5px;
-    background: #ff0000;
-    color: white;
-    border: none;
-    border-radius: 50%;
-    width: 20px;
-    height: 20px;
-    cursor: pointer;
-    font-size: 14px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-`
-
-// interface GetImgSrcResponse {
-//     LIST: string[]
+import Post from 'components/Elements/Utill/Post'
+import {
+    Wrapper,
+    TitleWrapper,
+    ContantWrap,
+    Title,
+    Table,
+    TableCaption,
+    Cell,
+    SpecialCell,
+    MapCell,
+    BtnCell,
+    ImgCell,
+    ImageContainer,
+    ImageWrapper,
+    ImagePreview,
+    RemoveButton,
+    JosoPopWrap,
+} from './BarRegistration.styles'
+import { CommCodesType } from 'types/commCodes.type'
+import { ProdValues } from 'types/barRegistration.type'
+// interface ResultType {
+//     LIST: {
+//         [key: string]: CommCodesType[]
+//     }
 // }
 
-interface ResultListType {
-    seqNo: string
-    commCd: string
-    dtlCd: string
-    cdNm: string
-    ord: string
-    useYn: string
-}
+// interface CommCodesType {
+//     seqNo: string
+//     commCd: string
+//     dtlCd: string
+//     cdNm: string
+//     ord: string
+//     useYn: string
+// }
 
-interface ProdValues {
-    admin: string
-    direction: string
-    rcm: string
-    room: string
-    bath: string
-    type: string
-    tradeType: string
-    title: string
-    unitNo: string
-    entrancePwd: string
-    unitPwd: string
-    phonNo1: string
-    phonNo2: string
-    deposit: string
-    monthlyRent: string
-    moveIn: string
-    remarks: string[]
-    prodRoadAddr: string
-    prodAddr: string
-    etc: string
-}
+// interface ProdValues {
+//     admin: string
+//     type: string
+//     tradeType: string
+//     title: string
+//     unitNo: string
+//     entrancePwd: string
+//     unitPwd: string
+//     phonNo1: string
+//     phonNo2: string
+//     salePrice: string //매매가격
+//     depositTotal: string //전세보증금
+//     rentTotal: string //전세임대료
+//     prodRoadAddr: string
+//     prodAddr: string
+//     etc: string
+// }
 
 const mapCommCodeToSelectOptions = (
-    codeList: ResultListType[],
+    codeList: CommCodesType[],
 ): SelectObjectType[] =>
     codeList.map(item => ({
         text: item.cdNm,
@@ -205,8 +77,8 @@ const mapCommCodeToSelectOptions = (
     }))
 
 const COMM_CODE_TYPES = [
-    'PR001',
-    'PR002',
+    'PR001', //거래종류
+    'PR002', //거래방식
     'PR003',
     'PR004',
     'PR005',
@@ -215,41 +87,23 @@ const COMM_CODE_TYPES = [
     'PR008',
 ] as const
 
-const ProdRegistration = () => {
+const BarRegistration = () => {
+    const [flag, setFlag] = useState(false)
     const [codeItems, setCodeItems] = useState<
         Record<string, SelectObjectType[]>
     >({})
-    const [flag, setFlag] = useState(false)
     const [mode, setMode] = useState('')
-    const [prevProdNo, setPrevProdNo] = useState('')
-    const { setSession, getSession } = useSession()
-    const location = useLocation()
 
+    const location = useLocation()
+    const { setSession, getSession } = useSession()
+    const navigate = useNavigate()
     const { get } = useAxios()
+    const { post } = useAxios()
     const { postFormData } = useAxios()
 
-    const [prodValues, setProdValues] = useState<ProdValues>({
-        admin: '',
-        direction: '', //방향
-        rcm: '', //추천
-        room: '', //방갯수
-        bath: '', //욕실 수
-        type: '', //거래종류
-        tradeType: '', //거래방식
-        title: '', //메물명
-        unitNo: '', //세대호수
-        entrancePwd: '', //현관비번
-        unitPwd: '', //세대비번
-        phonNo1: '', //연락처1
-        phonNo2: '', //연락처2
-        deposit: '', //보증금
-        monthlyRent: '', //월세
-        moveIn: '', //입주정보
-        remarks: [], // remarks는 빈 배열로 초기화
-        prodRoadAddr: '', //도로명주소
-        prodAddr: '', //지번주소
-        etc: '', //기타
-    })
+    const [prevProdNo, setPrevProdNo] = useState('')
+    const [uploadedFiles, setUploadedFiles] = useState<File[]>([])
+    const [serverFiles, setServerFiles] = useState<string[]>([])
 
     async function getImgsrcByProdNo(prodNo: number) {
         const response = await get<string>('/api/product/getImgsrcByProdNo', [
@@ -259,13 +113,13 @@ const ProdRegistration = () => {
         if (response.valid && response.result) {
             const images: string[] = response.result.LIST // LIST를 문자열 배열로 추출
             setServerFiles(images) // 상태 업데이트
-            console.log('Fetched images:', images) // 확인용 출력
         }
     }
+
     useEffect(() => {
         if (location.state) {
             const {
-                CHG_RESN,
+                chgResn,
                 bathCd,
                 chgUserId,
                 deposit,
@@ -309,9 +163,9 @@ const ProdRegistration = () => {
                 unitPwd: unitPwd || '',
                 phonNo1: phoneNo1 || '',
                 phonNo2: phoneNo2 || '',
-                deposit: deposit || '',
-                monthlyRent: monthlyRent || '',
-                moveIn: moveInCd || '',
+                salePrice: salePrice || '',
+                depositTotal: depositTotal || '',
+                rentTotal: rentTotal || '',
                 prodRoadAddr: prodRoadAddr || '',
                 prodAddr: prodAddr || '',
                 etc: etc || '',
@@ -323,36 +177,46 @@ const ProdRegistration = () => {
             }))
 
             //수정/복사 코드 세팅
-            setMode(CHG_RESN)
+            setMode(chgResn)
 
             setPrevProdNo(prodNo)
 
             // 사진 경로 가져오기
-            if (CHG_RESN === 'U') {
+            if (chgResn === 'U') {
                 getImgsrcByProdNo(prodNo)
             }
         }
     }, [location.state])
 
     useEffect(() => {
-        //코드 정보 세팅
         async function getCommCode() {
-            const commCodes = getSession('commCodes')
-
+            // 한 번에 모든 코드 처리
             const processedCodeItems = COMM_CODE_TYPES.reduce(
                 (acc, codeType) => {
                     acc[codeType] = mapCommCodeToSelectOptions(
-                        commCodes[codeType],
+                        getSession('commCodes')[codeType],
                     )
                     return acc
                 },
                 {} as Record<string, SelectObjectType[]>,
             )
 
+            processedCodeItems['PR001'] = processedCodeItems['PR001'].filter(
+                item => {
+                    return !['80'].includes(item.value)
+                },
+            )
+
+            processedCodeItems['PR002'] = processedCodeItems['PR002'].filter(
+                item => {
+                    return ['50'].includes(item.value)
+                },
+            )
+
             // 필터 조건 정의
             const filterCriteria: Record<string, string[]> = {
-                PR001: ['*', '60', '70', '80'],
-                PR002: ['*', '50', '60'],
+                PR001: ['*', '80'],
+                PR002: ['*', '10', '20', '30', '40', '60'],
                 PR003: ['*'],
                 PR004: ['*'],
                 PR005: ['*'],
@@ -370,15 +234,12 @@ const ProdRegistration = () => {
                     )
                 }
             })
+
             setCodeItems(processedCodeItems)
             setFlag(true)
         }
-
         getCommCode()
     }, [])
-
-    const [uploadedFiles, setUploadedFiles] = useState<File[]>([])
-    const [serverFiles, setServerFiles] = useState<string[]>([])
 
     // 파일 업로드 핸들러
     const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -391,7 +252,13 @@ const ProdRegistration = () => {
         title: '사진 삭제', // 타이틀
         text: '기존 사진 파일을 삭제하시겠습니까?', // 메시지
     })
-    const { post } = useAxios()
+
+    const { open: ImgRemveSucc } = useAlert({
+        icon: 'success', // 아이콘 설정
+        title: '사진 삭제', // 타이틀
+        text: '삭제가 완료되었습니다.', // 메시지
+    })
+
     const handleRemoveServerImage = async (filePath: string) => {
         try {
             confirm(async () => {
@@ -407,7 +274,7 @@ const ProdRegistration = () => {
                         prevState.filter(file => file !== filePath),
                     )
 
-                    console.log('파일 삭제 성공')
+                    ImgRemveSucc()
                 } else {
                     console.error('파일 삭제 실패')
                 }
@@ -417,19 +284,37 @@ const ProdRegistration = () => {
         }
     }
 
+    // 이미지 삭제 핸들러
     const handleRemoveImage = (index: number) => {
-        setUploadedFiles(prev => prev.filter((_, i) => i !== index))
+        setUploadedFiles(prevFiles => prevFiles.filter((_, i) => i !== index))
     }
 
-    // 셀렉트박스 onChange 핸들러
+    const [prodValues, setProdValues] = useState<ProdValues>({
+        admin: '',
+        type: '', //거래종류
+        tradeType: '', //거래방식
+        title: '', //메물명
+        unitNo: '', //세대호수
+        entrancePwd: '', //현관비번
+        unitPwd: '', //세대비번
+        phonNo1: '', //연락처1
+        phonNo2: '', //연락처2
+        salePrice: '', //매매가격
+        depositTotal: '', //전체보증금
+        rentTotal: '', //전체임대료
+        prodRoadAddr: '', //도로명주소
+        prodAddr: '', //지번주소
+        etc: '', //기타
+    })
+
+    // 공통 onChange 핸들러
     const handleOptionChange =
         (key: string) => (option: { value: string; text: string }) => {
             setProdValues(prevValues => ({
                 ...prevValues,
-                [key]: option.value,
+                [key]: option.value, // 해당 key에 맞는 값을 업데이트
             }))
         }
-
     // 라디오 onChange 핸들러
     const handleRadioChange =
         (key: string) => (selectedItem: SelectObjectType) => {
@@ -439,35 +324,27 @@ const ProdRegistration = () => {
             }))
         }
 
-    // remarks 배열에 체크된 값을 추가하거나 제거하는 함수
-    const handleRemarksChange = (selectedItems: SelectObjectType[]) => {
-        const selectedValues = selectedItems.map(item => item.value)
-
-        // remarks 상태 업데이트
-        setProdValues(prevState => ({
-            ...prevState,
-            remarks: selectedValues,
-        }))
-    }
-
     const { open: numberVaild } = useAlert({
         icon: 'error',
         title: '값오류',
         text: '해당 값은 숫자값만 입력이 가능합니다.',
     })
-
     const handleInputChange = (key: string) => (inputValue: string) => {
         if (
-            (key === 'deposit' || key == 'monthlyRent') &&
+            (key === 'salePrice' ||
+                key == 'depositTotal' ||
+                key == 'rentTotal') &&
             isNaN(Number(inputValue))
         ) {
             return numberVaild()
         }
+
         setProdValues(prevValues => ({
             ...prevValues,
             [key]: inputValue,
         }))
     }
+
     const { open: regOpen } = useAlert({
         icon: 'success',
         title: '매물등록',
@@ -475,11 +352,9 @@ const ProdRegistration = () => {
     })
     const { open: updateOpen } = useAlert({
         icon: 'success',
-        title: '매물등록',
-        text: '저장이 완료되었습니다.',
+        title: '매물정보수정',
+        text: '수정이 완료되었습니다.',
     })
-
-    const navigate = useNavigate()
 
     const { open: tradeTypeValid } = useAlert({
         icon: 'error',
@@ -503,22 +378,29 @@ const ProdRegistration = () => {
         title: '연락처1',
         text: '연락처1은 필수입니다.',
     })
-    const { open: depositValid } = useAlert({
+    const { open: salePriceValid } = useAlert({
         icon: 'error',
-        title: '보증금',
-        text: '보증금은 필수입니다.',
+        title: '매매금액',
+        text: '매매금액은 필수입니다.',
     })
-    const { open: monthlyRentValid } = useAlert({
+    const { open: depositTotalValid } = useAlert({
         icon: 'error',
-        title: '월세',
-        text: '월세는 필수입니다.',
+        title: '전체보증금',
+        text: '전체보증금는 필수입니다.',
     })
 
-    const { open: moveInValid } = useAlert({
+    const { open: rentTotalValid } = useAlert({
         icon: 'error',
-        title: '입주정보',
-        text: '입주정보는 필수입니다.',
+        title: '전체임대료',
+        text: '전체임대료는 필수입니다.',
     })
+
+    const { open: prodAddrValid } = useAlert({
+        icon: 'error',
+        title: '주소정보',
+        text: '주소정보 필수입니다.',
+    })
+
     async function addProdReg() {
         if (prodValues.type === '') {
             return typeValid()
@@ -532,18 +414,21 @@ const ProdRegistration = () => {
         if (prodValues.phonNo1 === '') {
             return phonNo1Valid()
         }
-        if (prodValues.moveIn === '') {
-            return moveInValid()
+        if (prodValues.salePrice === '') {
+            return salePriceValid()
         }
 
-        if (prodValues.deposit === '') {
-            return depositValid()
+        if (prodValues.depositTotal === '') {
+            return depositTotalValid()
         }
-        if (prodValues.monthlyRent === '') {
-            return monthlyRentValid()
+        if (prodValues.rentTotal === '') {
+            return rentTotalValid()
         }
-
+        if (prodValues.prodAddr === '') {
+            return prodAddrValid()
+        }
         const formData = new FormData()
+
         if (mode === 'U') {
             formData.append('prodNo', prevProdNo)
         }
@@ -563,15 +448,12 @@ const ProdRegistration = () => {
                         phoneNo2: prodValues.phonNo2,
                         unitNo: prodValues.unitNo,
                         etc: prodValues.etc,
-                        deposit: prodValues.deposit,
-                        monthlyRent: prodValues.monthlyRent,
-                        directionCd: prodValues.direction,
-                        rcmCd: prodValues.rcm,
-                        roomCd: prodValues.room,
-                        bathCd: prodValues.bath,
-                        moveInCd: prodValues.moveIn,
+                        salePrice: prodValues.salePrice,
+                        depositTotal: prodValues.depositTotal,
+                        rentTotal: prodValues.rentTotal,
                         prodAddr: prodValues.prodAddr,
                         prodRoadAddr: prodValues.prodRoadAddr,
+                        newDtm: new Date().toISOString(), // 현재 시간을 ISO 형식으로 설정
                         regUserId: 1234,
                         chgUserId: 1234,
                     }),
@@ -580,15 +462,7 @@ const ProdRegistration = () => {
             ),
         )
 
-        // `remarkCds` 배열을 Blob으로 추가 (JSON.stringify 없이)
-        formData.append(
-            'remarkCds',
-            new Blob([JSON.stringify(prodValues.remarks)], {
-                type: 'application/json',
-            }),
-        )
-
-        // 파일 추가 (이미지 파일)  새로 추가 된 사진 파일
+        // 파일 추가 (이미지 파일)
         uploadedFiles.forEach(file => {
             formData.append('imges', file)
         })
@@ -617,6 +491,14 @@ const ProdRegistration = () => {
         addProdReg()
     }
 
+    const [popup, setPopup] = useState(false)
+
+    const handleComplete = () => {
+        setPopup(!popup)
+    }
+
+    const closeModal = () => setPopup(false)
+
     return (
         <>
             {flag ? (
@@ -625,8 +507,7 @@ const ProdRegistration = () => {
                     <Wrapper>
                         <ContantWrap>
                             <TitleWrapper>
-                                <Title>매물등록</Title>
-                                {/* 추후 관리할 사람 선택하는 api값으로 적용 */}
+                                <Title>매매등록</Title> {/* 매물등록 제목 */}
                                 <ASelector
                                     options={codeItems['PR001']}
                                     value={prodValues.admin}
@@ -634,6 +515,7 @@ const ProdRegistration = () => {
                                 />
                             </TitleWrapper>
                             <Table>
+                                {/* 테이블 제목을 좌측 상단에 표시 */}
                                 <TableCaption>매물정보</TableCaption>
                                 <tbody>
                                     <tr>
@@ -641,6 +523,7 @@ const ProdRegistration = () => {
                                         <Cell>
                                             <ARadioButtonGroup
                                                 items={codeItems['PR001']}
+                                                fontSize={'0.8rem'}
                                                 value={prodValues.type}
                                                 onChange={handleRadioChange(
                                                     'type',
@@ -734,89 +617,49 @@ const ProdRegistration = () => {
                             </Table>
 
                             <Table>
-                                <TableCaption>거래종류</TableCaption>
+                                {/* 테이블 제목을 좌측 상단에 표시 */}
+                                <TableCaption>거래방식</TableCaption>
                                 <tbody>
                                     <tr>
                                         <SpecialCell>
-                                            보증금/월세(만원)
+                                            매매금액(만원)
                                         </SpecialCell>
-                                        <CellInput>
+                                        <Cell colSpan={3}>
                                             <AInput
-                                                width="48%"
-                                                placeholder="보증금"
-                                                value={prodValues.deposit}
+                                                width="100%"
+                                                placeholder="매매금액"
+                                                value={prodValues.salePrice}
                                                 onChange={handleInputChange(
-                                                    'deposit',
-                                                )}
-                                            />
-                                            <AInput
-                                                width="48%"
-                                                placeholder="월세"
-                                                value={prodValues.monthlyRent}
-                                                onChange={handleInputChange(
-                                                    'monthlyRent',
-                                                )}
-                                            />
-                                        </CellInput>
-                                        <SpecialCell>방향/추천</SpecialCell>
-                                        <CellInput>
-                                            <ASelector
-                                                options={codeItems['PR005']}
-                                                placeholder={'방향'}
-                                                value={prodValues.direction}
-                                                onChange={handleOptionChange(
-                                                    'direction',
-                                                )}
-                                            />
-                                            <ASelector
-                                                options={codeItems['PR007']}
-                                                placeholder={'추천'}
-                                                value={prodValues.rcm}
-                                                onChange={handleOptionChange(
-                                                    'rcm',
-                                                )}
-                                            />
-                                        </CellInput>
-                                    </tr>
-                                    <tr>
-                                        <SpecialCell>방/욕실</SpecialCell>
-                                        <CellInput>
-                                            <ASelector
-                                                options={codeItems['PR003']}
-                                                placeholder={'방 수'}
-                                                value={prodValues.room}
-                                                onChange={handleOptionChange(
-                                                    'room',
-                                                )}
-                                            />
-                                            <ASelector
-                                                options={codeItems['PR004']}
-                                                placeholder={'욕실 수'}
-                                                value={prodValues.bath}
-                                                onChange={handleOptionChange(
-                                                    'bath',
-                                                )}
-                                            />
-                                        </CellInput>
-                                        <SpecialCell>입주정보</SpecialCell>
-                                        <Cell>
-                                            <ARadioButtonGroup
-                                                items={codeItems['PR006']}
-                                                value={prodValues.moveIn}
-                                                onChange={handleRadioChange(
-                                                    'moveIn',
+                                                    'salePrice',
                                                 )}
                                             />
                                         </Cell>
                                     </tr>
                                     <tr>
-                                        <SpecialCell>특이사항</SpecialCell>
-                                        <Cell colSpan={3}>
-                                            <ACheckBoxGroup
-                                                cols={6}
-                                                value={prodValues.remarks}
-                                                items={codeItems['PR008']}
-                                                onChange={handleRemarksChange}
+                                        <SpecialCell>
+                                            전체보증금(만원)
+                                        </SpecialCell>
+                                        <Cell>
+                                            <AInput
+                                                width="100%"
+                                                placeholder="전체보증금"
+                                                value={prodValues.depositTotal}
+                                                onChange={handleInputChange(
+                                                    'depositTotal',
+                                                )}
+                                            />
+                                        </Cell>
+                                        <SpecialCell>
+                                            전체임대료(만원)
+                                        </SpecialCell>
+                                        <Cell>
+                                            <AInput
+                                                width="100%"
+                                                placeholder="전체임대료"
+                                                value={prodValues.rentTotal}
+                                                onChange={handleInputChange(
+                                                    'rentTotal',
+                                                )}
                                             />
                                         </Cell>
                                     </tr>
@@ -824,12 +667,26 @@ const ProdRegistration = () => {
                             </Table>
 
                             <Table>
+                                {/* 테이블 제목을 좌측 상단에 표시 */}
                                 <TableCaption>위치정보</TableCaption>
                                 <tbody>
                                     <tr>
                                         <SpecialCell>주소찾기</SpecialCell>
                                         <BtnCell>
-                                            <AButton>주소찾기</AButton>
+                                            <AButton onClick={handleComplete}>
+                                                주소찾기
+                                            </AButton>
+                                            <JosoPopWrap>
+                                                {popup && (
+                                                    <Post
+                                                        onClose={closeModal}
+                                                        company={prodValues}
+                                                        setProdValues={
+                                                            setProdValues
+                                                        }
+                                                    ></Post>
+                                                )}
+                                            </JosoPopWrap>
                                         </BtnCell>
                                         <MapCell rowSpan={3}>
                                             주소 검색을 하시면 해당 위치가
@@ -842,10 +699,10 @@ const ProdRegistration = () => {
                                             <AInput
                                                 width="100%"
                                                 placeholder="도로명주소"
+                                                value={prodValues.prodRoadAddr}
                                                 onChange={handleInputChange(
                                                     'prodRoadAddr',
                                                 )}
-                                                value={prodValues.prodRoadAddr}
                                                 disabled={true}
                                             />
                                         </Cell>
@@ -868,6 +725,7 @@ const ProdRegistration = () => {
                             </Table>
 
                             <Table>
+                                {/* 테이블 제목을 좌측 상단에 표시 */}
                                 <TableCaption>기타정보</TableCaption>
                                 <tbody>
                                     <tr>
@@ -885,6 +743,7 @@ const ProdRegistration = () => {
                             </Table>
 
                             <Table>
+                                {/* 테이블 제목을 좌측 상단에 표시 */}
                                 <TableCaption>매물사진</TableCaption>
                                 <tbody>
                                     <tr>
@@ -896,8 +755,11 @@ const ProdRegistration = () => {
                                                 multiple
                                                 accept="image/*"
                                                 onChange={handleFileChange}
-                                                style={{ display: 'flex' }}
+                                                style={{ display: 'flex' }} // input을 숨김
                                             />
+
+                                            {/* <ImgCell colSpan={3}> */}
+                                            {/* 이미지 미리보기 및 삭제 버튼 */}
                                             <ImageContainer id="imageContainer">
                                                 {serverFiles.map(
                                                     (filePath, index) => (
@@ -945,11 +807,12 @@ const ProdRegistration = () => {
                                                     ),
                                                 )}
                                             </ImageContainer>
+
+                                            {/* </ImgCell> */}
                                         </Cell>
                                     </tr>
                                 </tbody>
                             </Table>
-
                             <div style={{ textAlign: 'center' }}>
                                 <AButton onClick={handleSaveProdInfo}>
                                     {mode === ''
@@ -969,4 +832,4 @@ const ProdRegistration = () => {
     )
 }
 
-export default ProdRegistration
+export default BarRegistration

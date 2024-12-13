@@ -43,7 +43,7 @@ export const StyledInput = styled.input<{ disabled?: boolean }>`
     outline: none;
     font-size: 14px;
     height: 28px;
-    color: ${props => (props.disabled ? '#999' : '#0c0707')};
+    color: ${props => (props.disabled ? '#000000' : '#0c0707')};
     transition: color 0.3s ease;
     cursor: ${props => (props.disabled ? 'not-allowed' : 'text')};
 `
