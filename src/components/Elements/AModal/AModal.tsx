@@ -13,22 +13,50 @@ import {
     ButtonGroup,
 } from './AModal.styles'
 
-const AModal: React.FC<AModalProps> = ({ value, title, onClose, children }) => {
+const AModal: React.FC<AModalProps> = ({
+    value,
+    title,
+    onClose,
+    onSave, // 저장 이벤트 콜백 추가
+    children,
+    showSaveBtn = false,
+    modalH,
+}) => {
     const [isOpen, setIsOpen] = useState(value)
 
     useEffect(() => {
         setIsOpen(value)
+
+        // 모달이 열리면 body 스크롤을 비활성화
+        if (value) {
+            document.body.style.overflow = 'hidden'
+        } else {
+            document.body.style.overflow = ''
+        }
+
+        // cleanup: 컴포넌트가 언마운트될 때 overflow 초기화
+        return () => {
+            document.body.style.overflow = ''
+        }
     }, [value])
 
     const closeModal = () => {
         onClose(false)
     }
 
+    const handleSave = () => {
+        if (onSave) {
+            onSave() // 부모 컴포넌트로 이벤트 전달
+        }
+    }
+
     return (
         <>
             {isOpen && (
                 <ModalOverlay>
-                    <ModalContainer>
+                    <ModalContainer
+                        style={{ height: modalH ? modalH : 'auto' }}
+                    >
                         <ModalHeader>
                             <ModalTitle>{title}</ModalTitle>
                             <CloseButton onClick={closeModal}>
@@ -37,8 +65,9 @@ const AModal: React.FC<AModalProps> = ({ value, title, onClose, children }) => {
                         </ModalHeader>
                         <ModalContent>{children}</ModalContent>
                         <ButtonGroup>
-                            {/* 저장 api 연결 */}
-                            <AButton>저장</AButton>
+                            {!showSaveBtn && (
+                                <AButton onClick={handleSave}>저장</AButton>
+                            )}
                             <AButton onClick={closeModal}>닫기</AButton>
                         </ButtonGroup>
                     </ModalContainer>

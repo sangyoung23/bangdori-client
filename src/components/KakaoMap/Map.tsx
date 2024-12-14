@@ -2,6 +2,7 @@ import Header from 'components/Elements/Header/Header'
 import ARangeSelector from 'components/Elements/ARangeSelector/ARangeSelector'
 import ACheckSelector from 'components/Elements/ACheckSelector/ACheckSelector'
 import AButton from 'components/Elements/AButton/AButton'
+import AModal from 'components/Elements/AModal/AModal'
 import { useEffect, useState } from 'react'
 import { useSession } from 'api/Session'
 import { formatDate, formatPhoneNumber } from 'components/Comm/Formatter'
@@ -19,6 +20,15 @@ import {
     MapWrapper,
     Card,
     BtnDiv,
+    ImageContainer,
+    ImagePreview,
+    ImageWrapper,
+    PropertyInfoContainer,
+    PropertyHeader,
+    PropertyTitle,
+    PropertyDetail,
+    TradeTypeBadge,
+    TypeBadge,
 } from './Map.styles'
 
 declare global {
@@ -35,6 +45,9 @@ const Map = () => {
     const [searchText, setSearchText] = useState('')
     const [filters, setFilters] = useState<Record<string, string[]>>({})
     const [filteredData, setFilteredData] = useState<DataType[]>([])
+    const [serverFiles, setServerFiles] = useState<string[]>([])
+    const [selectedProds, setSelectedProds] = useState<DataType[]>([])
+    const [modalOpen, setModalOpen] = useState(false)
     const [rangeFilter, setRangeFilter] = useState({
         deposit: { min: 0, max: 10000 },
         monthlyRent: { min: 0, max: 200 },
@@ -179,7 +192,6 @@ const Map = () => {
         fetchCodeItems()
 
         if (!window.kakao || !window.kakao.maps) {
-            console.error('Kakao Maps SDK is not loaded.')
             return
         }
 
@@ -326,17 +338,31 @@ const Map = () => {
     }, [locationAddr])
 
     // 사이드바에서 매물 클릭 했을 때 해당 매물의 주소로 지도 이동 시켜주는 코드
-    const handlePropertyClick = (address: string) => {
+    const handlePropertyClick = async (property: DataType[]) => {
+        const response = await get<string>('/api/product/getImgsrcByProdNo', [
+            { key: 'prodNo', value: property[0].prodNo },
+        ])
+
+        if (response.valid && response.result) {
+            const images: string[] = response.result.LIST
+            setServerFiles(images)
+            setSelectedProds(property)
+            setModalOpen(true)
+        }
+
         if (map && geocoder) {
-            geocoder.addressSearch(address, (result: any, status: any) => {
-                if (status === window.kakao.maps.services.Status.OK) {
-                    const coords = new window.kakao.maps.LatLng(
-                        result[0].y,
-                        result[0].x,
-                    )
-                    map.setCenter(coords)
-                }
-            })
+            geocoder.addressSearch(
+                property[0].prodAddr,
+                (result: any, status: any) => {
+                    if (status === window.kakao.maps.services.Status.OK) {
+                        const coords = new window.kakao.maps.LatLng(
+                            result[0].y,
+                            result[0].x,
+                        )
+                        map.setCenter(coords)
+                    }
+                },
+            )
         }
     }
 
@@ -420,6 +446,7 @@ const Map = () => {
     const handleUpdateNewDtm = async (row: DataType) => {
         const response = await post<void>('/api/product/updateNewDtm', {
             prodNo: row.prodNo,
+            userNo: getSession('userNo'),
         })
 
         if (response.valid && response.result) {
@@ -440,6 +467,10 @@ const Map = () => {
                 selectProduct()
             })
         }
+    }
+
+    const handleCloseModal = (close: boolean) => {
+        setModalOpen(close)
     }
 
     const tradeTypeStyle = {
@@ -511,9 +542,7 @@ const Map = () => {
                     {filteredData.map((property, index) => (
                         <Card
                             key={index}
-                            onClick={() =>
-                                handlePropertyClick(property.prodAddr)
-                            }
+                            onClick={() => handlePropertyClick(Array(property))}
                         >
                             <div>
                                 <h3
@@ -607,9 +636,13 @@ const Map = () => {
                                 {property.etc ? property.etc : '정보 없음'}
                             </p>
                             <p>{formatDate(property.newDtm)}</p>
+
                             <BtnDiv>
                                 <AButton
-                                    onClick={() => handleCrrection(property)}
+                                    onClick={event => {
+                                        event.stopPropagation()
+                                        handleCrrection(property)
+                                    }}
                                     width="50px"
                                     mr="8px"
                                 >
@@ -617,21 +650,30 @@ const Map = () => {
                                 </AButton>
 
                                 <AButton
-                                    onClick={() => handleCopy(property)}
+                                    onClick={event => {
+                                        event.stopPropagation()
+                                        handleCopy(property)
+                                    }}
                                     width="50px"
                                     mr="8px"
                                 >
                                     복사
                                 </AButton>
                                 <AButton
-                                    onClick={() => handleUpdateNewDtm(property)}
+                                    onClick={event => {
+                                        event.stopPropagation()
+                                        handleUpdateNewDtm(property)
+                                    }}
                                     width="50px"
                                     mr="8px"
                                 >
                                     UP
                                 </AButton>
                                 <AButton
-                                    onClick={() => handleDeleteProd(property)}
+                                    onClick={event => {
+                                        event.stopPropagation()
+                                        handleDeleteProd(property)
+                                    }}
                                     width="50px"
                                 >
                                     삭제
@@ -643,6 +685,115 @@ const Map = () => {
 
                 <MapWrapper id="map"></MapWrapper>
             </Container>
+            <AModal
+                showSaveBtn
+                modalH="95%"
+                title="매물 상세"
+                value={modalOpen}
+                onClose={handleCloseModal}
+            >
+                {selectedProds.map((property, index) => (
+                    <PropertyInfoContainer key={index}>
+                        <PropertyHeader>
+                            {/* tradeType 조건 */}
+                            {property.tradeType === '10' && (
+                                <TradeTypeBadge>[건물]</TradeTypeBadge>
+                            )}
+                            {property.tradeType === '20' && (
+                                <TradeTypeBadge>[월세]</TradeTypeBadge>
+                            )}
+                            {property.tradeType === '30' && (
+                                <TradeTypeBadge>[전세]</TradeTypeBadge>
+                            )}
+                            {property.tradeType === '40' && (
+                                <TradeTypeBadge>[반전세]</TradeTypeBadge>
+                            )}
+                            {property.tradeType === '50' && (
+                                <TradeTypeBadge>[매매]</TradeTypeBadge>
+                            )}
+                            {property.tradeType === '60' && (
+                                <TradeTypeBadge>[임대]</TradeTypeBadge>
+                            )}
+
+                            {/* type 조건 */}
+                            {property.type === '10' && (
+                                <TypeBadge>[원룸]</TypeBadge>
+                            )}
+                            {property.type === '20' && (
+                                <TypeBadge>[오피스텔]</TypeBadge>
+                            )}
+                            {property.type === '30' && (
+                                <TypeBadge>[아파트]</TypeBadge>
+                            )}
+                            {property.type === '40' && (
+                                <TypeBadge>[빌라]</TypeBadge>
+                            )}
+                            {property.type === '50' && (
+                                <TypeBadge>[주택]</TypeBadge>
+                            )}
+                            {property.type === '60' && (
+                                <TypeBadge>[상가]</TypeBadge>
+                            )}
+                            {property.type === '70' && (
+                                <TypeBadge>[토지]</TypeBadge>
+                            )}
+                        </PropertyHeader>
+
+                        <PropertyTitle>{property.title}</PropertyTitle>
+
+                        <PropertyDetail>
+                            <strong>가격: </strong>
+                            {property.tradeType === '10' ||
+                            property.tradeType === '20' ||
+                            property.tradeType === '30' ||
+                            property.tradeType === '40'
+                                ? property.depositAndMonthlyRent || '정보 없음'
+                                : property.tradeType === '50'
+                                ? property.salePricdAndDepoAndRent ||
+                                  '정보 없음'
+                                : property.tradeType === '60'
+                                ? property.depositAndMonthlyRentAndPreFee ||
+                                  '정보 없음'
+                                : '정보 없음'}
+                        </PropertyDetail>
+
+                        <PropertyDetail>
+                            <strong>현관:</strong> {property.unitPwd} /{' '}
+                            <strong>세대:</strong> {property.entrancePwd}
+                        </PropertyDetail>
+
+                        <PropertyDetail>
+                            <strong>주소:</strong> {property.prodAddr}
+                        </PropertyDetail>
+
+                        <PropertyDetail>
+                            <strong>번호:</strong>{' '}
+                            {formatPhoneNumber(property.phoneNo1)} /{' '}
+                            {formatPhoneNumber(property.phoneNo2)}
+                        </PropertyDetail>
+
+                        <PropertyDetail>
+                            <strong>기타정보:</strong>{' '}
+                            {property.etc ? property.etc : '정보 없음'}
+                        </PropertyDetail>
+
+                        <PropertyDetail>
+                            {formatDate(property.newDtm)}
+                        </PropertyDetail>
+                    </PropertyInfoContainer>
+                ))}
+
+                <ImageContainer>
+                    {serverFiles.map((filePath, index) => (
+                        <ImageWrapper key={`server-${index}`}>
+                            <ImagePreview
+                                src={filePath}
+                                alt={`Server File ${index}`}
+                            />
+                        </ImageWrapper>
+                    ))}
+                </ImageContainer>
+            </AModal>
         </>
     )
 }

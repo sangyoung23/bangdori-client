@@ -15,7 +15,7 @@ const AButton = ({
             width={width}
             mr={mr}
             disabled={disabled}
-            onClick={onClick}
+            onClick={event => onClick && onClick(event)}
         >
             {children}
         </Button>

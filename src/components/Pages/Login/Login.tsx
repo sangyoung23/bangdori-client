@@ -16,11 +16,12 @@ import { useState } from 'react'
 import { useAxios } from 'api/Axios'
 import { useAlert } from 'components/Elements/Alert/Alert'
 import { useSession } from 'api/Session'
-import { CommCodesType } from 'types/commCodes.type'
 import { useNavigate } from 'react-router-dom'
 
 interface LoginProps {
-    id: string
+    userNo: number
+    userId: string
+    username: string
     token: string
 }
 
@@ -28,7 +29,7 @@ const Login = () => {
     const [id, setId] = useState('')
     const [password, setPassword] = useState('')
 
-    const { post, get } = useAxios()
+    const { post } = useAxios()
     const { setSession } = useSession()
     const navigate = useNavigate()
 
@@ -67,6 +68,8 @@ const Login = () => {
         if (response.valid && response.result?.token) {
             setSession('auth-token', response.result.token)
             setSession('username', response.result.username)
+            setSession('userId', response.result.userId)
+            setSession('userNo', response.result.userNo)
 
             success(() => {
                 navigate('/home')

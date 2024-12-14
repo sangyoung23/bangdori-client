@@ -18,16 +18,21 @@ export const CommDiv = styled.div`
     display: flex;
     justify-content: start;
     align-items: center;
-    margin: 2rem 0;
+    margin: 2rem auto;
+    padding: 0 40px;
+    flex-wrap: nowrap;
+    gap: 20px;
 
     @media (max-width: 1024px) {
         flex-wrap: wrap;
         gap: 10px;
+        padding: 0 20px;
     }
 
     @media (max-width: 768px) {
         justify-content: center;
         align-items: stretch;
+        padding: 0 15px;
     }
 `
 

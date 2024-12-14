@@ -1,9 +1,12 @@
 import React from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faUser } from '@fortawesome/free-solid-svg-icons'
-import { faLock } from '@fortawesome/free-solid-svg-icons'
-import { faPerson } from '@fortawesome/free-solid-svg-icons'
-import { faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons'
+import {
+    faUser,
+    faMobile,
+    faLock,
+    faPerson,
+    faMagnifyingGlass,
+} from '@fortawesome/free-solid-svg-icons'
 import { AInputProps } from 'types/aInput.type'
 import {
     InputWrapper,
@@ -70,6 +73,12 @@ const AInput: React.FC<AInputProps> = ({
                 return (
                     <InputIcon disabled={disabled}>
                         <FontAwesomeIcon icon={faPerson} />
+                    </InputIcon>
+                )
+            case 'phone':
+                return (
+                    <InputIcon disabled={disabled}>
+                        <FontAwesomeIcon icon={faMobile} />
                     </InputIcon>
                 )
             default:

@@ -15,5 +15,10 @@ export const useSession = () => {
         sessionStorage.removeItem(key)
     }
 
-    return { setSession, getSession, removeSession }
+    // 세션 전체를 비우는 함수
+    const clearSession = () => {
+        sessionStorage.clear()
+    }
+
+    return { setSession, getSession, removeSession, clearSession }
 }

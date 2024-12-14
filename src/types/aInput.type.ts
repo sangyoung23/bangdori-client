@@ -1,7 +1,7 @@
 export interface AInputProps {
     width?: string
     value?: string
-    iconType?: 'user' | 'password' | 'search' | 'name'
+    iconType?: 'user' | 'password' | 'search' | 'name' | 'phone'
     type?: 'text' | 'password' | 'email'
     onChange?: (value: string) => void
     placeholder?: string

@@ -1,26 +1,50 @@
-import axios from 'axios'
+import { useState } from 'react'
+import axios, { AxiosError } from 'axios'
 import { ApiResponse, APIResponse, QueryItem } from 'types/axios.type'
 import { useCallback } from 'react'
 import { useAlert } from 'components/Elements/Alert/Alert'
 import { useUiStateStore } from 'store/UiState'
+import { useSession } from './Session'
+import { useNavigate } from 'react-router-dom'
 
 export const useAxios = () => {
     const setIsLoading = useUiStateStore(state => state.setIsLoading)
+    const { clearSession } = useSession()
+    const navigate = useNavigate()
+
+    const [isAlertVisible, setIsAlertVisible] = useState(false)
+
     const { open } = useAlert({
         icon: 'error',
         title: '예외 발생',
-        text: '일시적인 장애가 발생했습니다. 잠시 후 다시 실행해주세요.',
+        text: '일시적인 장애가 발생했습니다.<br />잠시 후 다시 실행해주세요.',
+    })
+
+    const { open: timeoutSession } = useAlert({
+        icon: 'error',
+        title: '로그인 정보 만료',
+        text: '로그인 정보가 만료되었습니다.<br />로그인을 다시 해주시기 바랍니다.',
     })
 
     const errorHandler = useCallback(
-        (error: unknown) => {
-            open()
-            console.error(error)
+        (error: AxiosError) => {
+            console.log(error.status)
+            if (error.status === 401 && !isAlertVisible) {
+                setIsAlertVisible(true)
+                timeoutSession(() => {
+                    setTimeout(() => {
+                        clearSession()
+                        navigate('/')
+                    }, 1000)
+                })
+            } else if (!isAlertVisible) {
+                setIsAlertVisible(true)
+                open()
+            }
         },
-        [open],
+        [open, timeoutSession, isAlertVisible, clearSession, navigate],
     )
 
-    // 로그인 요청일 경우 Authorization 헤더를 비우고, 그 외 요청에서 토큰을 추가하는 함수
     const authHeaders = useCallback((isLoginRequest = false) => {
         if (isLoginRequest) {
             return {}
@@ -56,7 +80,7 @@ export const useAxios = () => {
                     result: response.data.RESULT,
                     message: response.data.MESSAGE,
                 }
-            } catch (error) {
+            } catch (error: any) {
                 errorHandler(error)
                 return { valid: false }
             } finally {
@@ -89,7 +113,7 @@ export const useAxios = () => {
                     result: response.data.RESULT,
                     message: response.data.MESSAGE,
                 }
-            } catch (error) {
+            } catch (error: any) {
                 errorHandler(error)
                 return { valid: false }
             } finally {
@@ -114,7 +138,7 @@ export const useAxios = () => {
 
                 const response = await axios.get<ApiResponse<T>>(endpoint, {
                     params,
-                    headers: { ...authHeaders(isLoginRequest) }, // 로그인 요청에서는 Authorization 제외
+                    headers: { ...authHeaders(isLoginRequest) },
                 })
 
                 return {
@@ -122,7 +146,7 @@ export const useAxios = () => {
                     result: response.data.RESULT,
                     message: response.data.MESSAGE,
                 }
-            } catch (error) {
+            } catch (error: any) {
                 errorHandler(error)
                 return { valid: false }
             } finally {

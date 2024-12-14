@@ -370,6 +370,7 @@ function Home() {
 
         const response = await post<void>('/api/product/updateNewDtm', {
             prodNo: selectedItem[0].prodNo,
+            userNo: getSession('userNo'),
         })
 
         if (response.valid && response.result) {

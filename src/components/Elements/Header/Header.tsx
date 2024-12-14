@@ -41,7 +41,7 @@ const Header: React.FC<HeaderProps> = ({ handleInputChange }) => {
                     />
                 )}
                 <PageDiv>
-                    <Link style={styles.link} to="/">
+                    <Link style={styles.link} to="/home">
                         매물관리
                     </Link>
                     <Link style={styles.link} to="/map">

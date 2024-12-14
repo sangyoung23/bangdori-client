@@ -9,7 +9,7 @@ export const useAlert = ({ icon, title, text }: AlertType) => {
         MySwal.fire({
             icon: icon,
             title: title,
-            text: text,
+            html: text, // text 대신 html을 사용하여 HTML을 렌더링
             confirmButtonText: 'OK',
             confirmButtonColor: '#429f50',
         }).then(() => {
@@ -23,7 +23,7 @@ export const useAlert = ({ icon, title, text }: AlertType) => {
         return MySwal.fire({
             icon: icon,
             title: title,
-            text: text,
+            html: text, // text 대신 html을 사용하여 HTML을 렌더링
             showCancelButton: true,
             confirmButtonText: '예',
             cancelButtonText: '아니오',
