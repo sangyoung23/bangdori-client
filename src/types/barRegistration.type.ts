@@ -1,5 +1,5 @@
 export interface ProdValues {
-    admin: string
+    prodMngUser: string
     type: string
     tradeType: string
     title: string

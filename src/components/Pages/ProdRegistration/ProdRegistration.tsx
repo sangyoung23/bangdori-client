@@ -5,7 +5,6 @@ import Header from 'components/Elements/Header/Header'
 import AInput from 'components/Elements/AInput/AInput'
 import ACheckBoxGroup from 'components/Elements/ACheckBoxGroup/ACheckBoxGroup'
 import ASelector from 'components/Elements/ASelector/ASelector'
-import ACheckSelector from 'components/Elements/ACheckSelector/ACheckSelector'
 import AButton from 'components/Elements/AButton/AButton'
 import ARadioButtonGroup from 'components/Elements/ARadioButtonGroup/ARadioButtonGroup'
 import ATextarea from 'components/Elements/ATextarea/ATextarea'
@@ -13,10 +12,7 @@ import { SelectObjectType } from 'types/select'
 import Loader from 'components/Elements/Loader/Loader'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useAlert } from 'components/Elements/Alert/Alert'
-import axios from 'axios'
-import Swal from 'sweetalert2'
 import Post from 'components/Elements/Utill/Post'
-import e from 'express'
 import {
     Wrapper,
     TitleWrapper,
@@ -38,42 +34,7 @@ import {
 } from './ProdRegistration.styles'
 import { CommCodesType } from 'types/commCodes.type'
 import { ProdValues } from 'types/prodRegistration.type'
-
-// interface GetImgSrcResponse {
-//     LIST: string[]
-// }
-
-// interface CommCodesType {
-//     seqNo: string
-//     commCd: string
-//     dtlCd: string
-//     cdNm: string
-//     ord: string
-//     useYn: string
-// }
-
-// interface ProdValues {
-//     admin: string
-//     direction: string
-//     rcm: string
-//     room: string
-//     bath: string
-//     type: string
-//     tradeType: string
-//     title: string
-//     unitNo: string
-//     entrancePwd: string
-//     unitPwd: string
-//     phonNo1: string
-//     phonNo2: string
-//     deposit: string
-//     monthlyRent: string
-//     moveIn: string
-//     remarks: string[]
-//     prodRoadAddr: string
-//     prodAddr: string
-//     etc: string
-// }
+import { SelectType } from 'types/SelectType'
 
 const mapCommCodeToSelectOptions = (
     codeList: CommCodesType[],
@@ -111,9 +72,9 @@ const ProdRegistration = () => {
     const [prevProdNo, setPrevProdNo] = useState('')
     const [uploadedFiles, setUploadedFiles] = useState<File[]>([])
     const [serverFiles, setServerFiles] = useState<string[]>([])
-
+    const [adminOptions, setAdminOptions] = useState<SelectType[]>([])
     const [prodValues, setProdValues] = useState<ProdValues>({
-        admin: '',
+        prodMngUser: '',
         direction: '', //방향
         rcm: '', //추천
         room: '', //방갯수
@@ -141,9 +102,8 @@ const ProdRegistration = () => {
         ])
 
         if (response.valid && response.result) {
-            const images: string[] = response.result.LIST // LIST를 문자열 배열로 추출
-            setServerFiles(images) // 상태 업데이트
-            console.log('Fetched images:', images) // 확인용 출력
+            const images: string[] = response.result.LIST
+            setServerFiles(images)
         }
     }
     useEffect(() => {
@@ -151,36 +111,26 @@ const ProdRegistration = () => {
             const {
                 chgResn,
                 bathCd,
-                chgUserId,
                 deposit,
-                depositAndMonthlyRent,
-                depositTotal,
                 directionCd,
                 entrancePwd,
                 etc,
                 monthlyRent,
                 moveInCd,
-                newDtm,
                 phoneNo1,
                 phoneNo2,
-                premiumFee,
-                premiumYn,
                 prodAddr,
-                prodDtlAddr,
                 prodNo,
                 prodRoadAddr,
                 rcmCd,
-                regUserId,
                 remarkCd,
-                rentTotal,
                 roomCd,
-                salePrice,
-                statusCd,
                 title,
                 tradeType,
                 type,
                 unitNo,
                 unitPwd,
+                prodMngUser,
             } = location.state.item
 
             setProdValues(prevState => ({
@@ -199,11 +149,12 @@ const ProdRegistration = () => {
                 prodRoadAddr: prodRoadAddr || '',
                 prodAddr: prodAddr || '',
                 etc: etc || '',
-                remarks: remarkCd || [], // remarks는 배열로 설정
-                direction: directionCd || '', // 방향
-                rcm: rcmCd || '', // 추천
-                room: roomCd || '', // 방갯수
-                bath: bathCd || '', // 욕실 수
+                remarks: remarkCd || [],
+                direction: directionCd || '',
+                rcm: rcmCd || '',
+                room: roomCd || '',
+                bath: bathCd || '',
+                prodMngUser: prodMngUser || '',
             }))
 
             //수정/복사 코드 세팅
@@ -219,7 +170,6 @@ const ProdRegistration = () => {
     }, [location.state])
 
     useEffect(() => {
-        //코드 정보 세팅
         async function getCommCode() {
             const commCodes = getSession('commCodes')
 
@@ -259,6 +209,34 @@ const ProdRegistration = () => {
         }
 
         getCommCode()
+
+        // 관리자정보 가져오기
+        async function getUserList() {
+            const response = await get<{
+                userNo: any
+                name: any
+                result: { LIST: { userNo: number; name: string }[] }
+            }>('/api/product/userList', [
+                { key: 'userNo', value: getSession('userNo') },
+            ])
+
+            if (
+                response.valid &&
+                response.result &&
+                Array.isArray(response.result.LIST)
+            ) {
+                const formattedOptions: SelectType[] = response.result.LIST.map(
+                    user => ({
+                        value: user.userNo,
+                        text: user.name,
+                    }),
+                )
+
+                setAdminOptions(formattedOptions)
+            }
+        }
+
+        getUserList()
     }, [])
 
     // 파일 업로드 핸들러
@@ -268,39 +246,43 @@ const ProdRegistration = () => {
     }
 
     const { confirm } = useAlert({
-        icon: 'warning', // 아이콘 설정
-        title: '사진 삭제', // 타이틀
-        text: '기존 사진 파일을 삭제하시겠습니까?', // 메시지
+        icon: 'warning',
+        title: '사진 삭제',
+        text: '기존 사진 파일을 삭제하시겠습니까?',
     })
 
     const { open: ImgRemveSucc } = useAlert({
-        icon: 'success', // 아이콘 설정
-        title: '사진 삭제', // 타이틀
-        text: '삭제가 완료되었습니다.', // 메시지
+        icon: 'success',
+        title: '사진 삭제',
+        text: '삭제가 완료되었습니다.',
+    })
+
+    const { open: ImgRemveErr } = useAlert({
+        icon: 'error',
+        title: '사진 삭제',
+        text: '사진 파일 삭제중 오류가 발생하였습니다.',
     })
 
     const handleRemoveServerImage = async (filePath: string) => {
         try {
             confirm(async () => {
-                // 서버로 파일 삭제 요청 보내기
-
                 const response = await post('/api/product/removeServerImage', {
                     filePath,
                 })
 
                 if (response.valid) {
-                    // 파일 삭제 성공 시 상태 업데이트
                     setServerFiles(prevState =>
                         prevState.filter(file => file !== filePath),
                     )
 
                     ImgRemveSucc()
                 } else {
-                    console.error('파일 삭제 실패')
+                    ImgRemveErr()
                 }
             })
         } catch (error) {
             console.error('확인창 처리 중 오류 발생:', error)
+            ImgRemveErr()
         }
     }
 
@@ -468,8 +450,9 @@ const ProdRegistration = () => {
                         moveInCd: prodValues.moveIn,
                         prodAddr: prodValues.prodAddr,
                         prodRoadAddr: prodValues.prodRoadAddr,
-                        regUserId: 1234,
-                        chgUserId: 1234,
+                        regUserId: getSession('userNo'),
+                        chgUserId: getSession('userNo'),
+                        prodMngUser: prodValues.prodMngUser,
                     }),
                 ],
                 { type: 'application/json' },
@@ -502,7 +485,7 @@ const ProdRegistration = () => {
                 } else {
                     regOpen()
                 }
-                navigate('/', {})
+                navigate('/home', {})
             }
         } catch (error) {
             console.error(error)
@@ -513,19 +496,7 @@ const ProdRegistration = () => {
         addProdReg()
     }
 
-    const [enroll_company, setEnroll_company] = useState({
-        prodAddr: '',
-        prodRoadAddr: '',
-    })
-
     const [popup, setPopup] = useState(false)
-
-    // const handleInput = (e: { target: { name: string; value: string } }) => {
-    //     setEnroll_company({
-    //         ...enroll_company,
-    //         [e.target.name]: e.target.value,
-    //     })
-    // }
 
     const handleInput = (key: string) => (inputValue: string) => {
         setProdValues(prevValues => ({
@@ -549,11 +520,11 @@ const ProdRegistration = () => {
                         <ContantWrap>
                             <TitleWrapper>
                                 <Title>매물등록</Title>
-                                {/* 추후 관리할 사람 선택하는 api값으로 적용 */}
                                 <ASelector
-                                    options={codeItems['PR001']}
-                                    value={prodValues.admin}
-                                    onChange={handleOptionChange('admin')}
+                                    options={adminOptions}
+                                    value={prodValues.prodMngUser}
+                                    onChange={handleOptionChange('prodMngUser')}
+                                    placeholder="담당자"
                                 />
                             </TitleWrapper>
                             <Table>

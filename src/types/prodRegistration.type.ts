@@ -1,5 +1,5 @@
 export interface ProdValues {
-    admin: string
+    prodMngUser: string
     direction: string
     rcm: string
     room: string

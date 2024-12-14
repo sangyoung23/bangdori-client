@@ -1,12 +1,9 @@
 import React, { ChangeEvent, useState, useEffect } from 'react'
 import { useAxios } from 'api/Axios'
 import { useSession } from 'api/Session'
-import styled from '@emotion/styled'
 import Header from 'components/Elements/Header/Header'
 import AInput from 'components/Elements/AInput/AInput'
-import ACheckBoxGroup from 'components/Elements/ACheckBoxGroup/ACheckBoxGroup'
 import ASelector from 'components/Elements/ASelector/ASelector'
-import ACheckSelector from 'components/Elements/ACheckSelector/ACheckSelector'
 import AButton from 'components/Elements/AButton/AButton'
 import ARadioButtonGroup from 'components/Elements/ARadioButtonGroup/ARadioButtonGroup'
 import ATextarea from 'components/Elements/ATextarea/ATextarea'
@@ -34,39 +31,8 @@ import {
     JosoPopWrap,
 } from './BarRegistration.styles'
 import { CommCodesType } from 'types/commCodes.type'
+import { SelectType } from 'types/SelectType'
 import { ProdValues } from 'types/barRegistration.type'
-// interface ResultType {
-//     LIST: {
-//         [key: string]: CommCodesType[]
-//     }
-// }
-
-// interface CommCodesType {
-//     seqNo: string
-//     commCd: string
-//     dtlCd: string
-//     cdNm: string
-//     ord: string
-//     useYn: string
-// }
-
-// interface ProdValues {
-//     admin: string
-//     type: string
-//     tradeType: string
-//     title: string
-//     unitNo: string
-//     entrancePwd: string
-//     unitPwd: string
-//     phonNo1: string
-//     phonNo2: string
-//     salePrice: string //매매가격
-//     depositTotal: string //전세보증금
-//     rentTotal: string //전세임대료
-//     prodRoadAddr: string
-//     prodAddr: string
-//     etc: string
-// }
 
 const mapCommCodeToSelectOptions = (
     codeList: CommCodesType[],
@@ -77,8 +43,8 @@ const mapCommCodeToSelectOptions = (
     }))
 
 const COMM_CODE_TYPES = [
-    'PR001', //거래종류
-    'PR002', //거래방식
+    'PR001',
+    'PR002',
     'PR003',
     'PR004',
     'PR005',
@@ -104,6 +70,7 @@ const BarRegistration = () => {
     const [prevProdNo, setPrevProdNo] = useState('')
     const [uploadedFiles, setUploadedFiles] = useState<File[]>([])
     const [serverFiles, setServerFiles] = useState<string[]>([])
+    const [adminOptions, setAdminOptions] = useState<SelectType[]>([])
 
     async function getImgsrcByProdNo(prodNo: number) {
         const response = await get<string>('/api/product/getImgsrcByProdNo', [
@@ -111,8 +78,8 @@ const BarRegistration = () => {
         ])
 
         if (response.valid && response.result) {
-            const images: string[] = response.result.LIST // LIST를 문자열 배열로 추출
-            setServerFiles(images) // 상태 업데이트
+            const images: string[] = response.result.LIST
+            setServerFiles(images)
         }
     }
 
@@ -121,36 +88,25 @@ const BarRegistration = () => {
             const {
                 chgResn,
                 bathCd,
-                chgUserId,
-                deposit,
-                depositAndMonthlyRent,
                 depositTotal,
                 directionCd,
                 entrancePwd,
                 etc,
-                monthlyRent,
-                moveInCd,
-                newDtm,
                 phoneNo1,
                 phoneNo2,
-                premiumFee,
-                premiumYn,
                 prodAddr,
-                prodDtlAddr,
                 prodNo,
                 prodRoadAddr,
                 rcmCd,
-                regUserId,
-                remarkCd,
                 rentTotal,
                 roomCd,
                 salePrice,
-                statusCd,
                 title,
                 tradeType,
                 type,
                 unitNo,
                 unitPwd,
+                prodMngUser,
             } = location.state.item
 
             setProdValues(prevState => ({
@@ -169,11 +125,11 @@ const BarRegistration = () => {
                 prodRoadAddr: prodRoadAddr || '',
                 prodAddr: prodAddr || '',
                 etc: etc || '',
-                remarks: remarkCd || [], // remarks는 배열로 설정
-                direction: directionCd || '', // 방향
-                rcm: rcmCd || '', // 추천
-                room: roomCd || '', // 방갯수
-                bath: bathCd || '', // 욕실 수
+                direction: directionCd || '',
+                rcm: rcmCd || '',
+                room: roomCd || '',
+                bath: bathCd || '',
+                prodMngUser: prodMngUser || '',
             }))
 
             //수정/복사 코드 세팅
@@ -190,7 +146,6 @@ const BarRegistration = () => {
 
     useEffect(() => {
         async function getCommCode() {
-            // 한 번에 모든 코드 처리
             const processedCodeItems = COMM_CODE_TYPES.reduce(
                 (acc, codeType) => {
                     acc[codeType] = mapCommCodeToSelectOptions(
@@ -239,6 +194,34 @@ const BarRegistration = () => {
             setFlag(true)
         }
         getCommCode()
+
+        // 관리자정보 가져오기
+        async function getUserList() {
+            const response = await get<{
+                userNo: any
+                name: any
+                result: { LIST: { userNo: number; name: string }[] }
+            }>('/api/product/userList', [
+                { key: 'userNo', value: getSession('userNo') },
+            ])
+
+            if (
+                response.valid &&
+                response.result &&
+                Array.isArray(response.result.LIST)
+            ) {
+                const formattedOptions: SelectType[] = response.result.LIST.map(
+                    user => ({
+                        value: user.userNo,
+                        text: user.name,
+                    }),
+                )
+
+                setAdminOptions(formattedOptions)
+            }
+        }
+
+        getUserList()
     }, [])
 
     // 파일 업로드 핸들러
@@ -248,39 +231,42 @@ const BarRegistration = () => {
     }
 
     const { confirm } = useAlert({
-        icon: 'warning', // 아이콘 설정
-        title: '사진 삭제', // 타이틀
-        text: '기존 사진 파일을 삭제하시겠습니까?', // 메시지
+        icon: 'warning',
+        title: '사진 삭제',
+        text: '기존 사진 파일을 삭제하시겠습니까?',
     })
 
     const { open: ImgRemveSucc } = useAlert({
-        icon: 'success', // 아이콘 설정
-        title: '사진 삭제', // 타이틀
-        text: '삭제가 완료되었습니다.', // 메시지
+        icon: 'success',
+        title: '사진 삭제',
+        text: '삭제가 완료되었습니다.',
+    })
+    const { open: ImgRemveErr } = useAlert({
+        icon: 'error',
+        title: '사진 삭제',
+        text: '사진 파일 삭제중 오류가 발생하였습니다.',
     })
 
     const handleRemoveServerImage = async (filePath: string) => {
         try {
             confirm(async () => {
-                // 서버로 파일 삭제 요청 보내기
-
                 const response = await post('/api/product/removeServerImage', {
                     filePath,
                 })
 
                 if (response.valid) {
-                    // 파일 삭제 성공 시 상태 업데이트
                     setServerFiles(prevState =>
                         prevState.filter(file => file !== filePath),
                     )
 
                     ImgRemveSucc()
                 } else {
-                    console.error('파일 삭제 실패')
+                    ImgRemveErr()
                 }
             })
         } catch (error) {
             console.error('확인창 처리 중 오류 발생:', error)
+            ImgRemveErr()
         }
     }
 
@@ -290,7 +276,7 @@ const BarRegistration = () => {
     }
 
     const [prodValues, setProdValues] = useState<ProdValues>({
-        admin: '',
+        prodMngUser: '',
         type: '', //거래종류
         tradeType: '', //거래방식
         title: '', //메물명
@@ -312,7 +298,7 @@ const BarRegistration = () => {
         (key: string) => (option: { value: string; text: string }) => {
             setProdValues(prevValues => ({
                 ...prevValues,
-                [key]: option.value, // 해당 key에 맞는 값을 업데이트
+                [key]: option.value,
             }))
         }
     // 라디오 onChange 핸들러
@@ -453,9 +439,9 @@ const BarRegistration = () => {
                         rentTotal: prodValues.rentTotal,
                         prodAddr: prodValues.prodAddr,
                         prodRoadAddr: prodValues.prodRoadAddr,
-                        newDtm: new Date().toISOString(), // 현재 시간을 ISO 형식으로 설정
-                        regUserId: 1234,
-                        chgUserId: 1234,
+                        regUserId: getSession('userNo'),
+                        chgUserId: getSession('userNo'),
+                        prodMngUser: prodValues.prodMngUser,
                     }),
                 ],
                 { type: 'application/json' },
@@ -480,7 +466,7 @@ const BarRegistration = () => {
                 } else {
                     regOpen()
                 }
-                navigate('/', {})
+                navigate('/home', {})
             }
         } catch (error) {
             console.error(error)
@@ -507,15 +493,15 @@ const BarRegistration = () => {
                     <Wrapper>
                         <ContantWrap>
                             <TitleWrapper>
-                                <Title>매매등록</Title> {/* 매물등록 제목 */}
+                                <Title>매매등록</Title>
                                 <ASelector
-                                    options={codeItems['PR001']}
-                                    value={prodValues.admin}
-                                    onChange={handleOptionChange('admin')}
+                                    options={adminOptions}
+                                    value={prodValues.prodMngUser}
+                                    onChange={handleOptionChange('prodMngUser')}
+                                    placeholder="담당자"
                                 />
                             </TitleWrapper>
                             <Table>
-                                {/* 테이블 제목을 좌측 상단에 표시 */}
                                 <TableCaption>매물정보</TableCaption>
                                 <tbody>
                                     <tr>
@@ -617,7 +603,6 @@ const BarRegistration = () => {
                             </Table>
 
                             <Table>
-                                {/* 테이블 제목을 좌측 상단에 표시 */}
                                 <TableCaption>거래방식</TableCaption>
                                 <tbody>
                                     <tr>
@@ -667,7 +652,6 @@ const BarRegistration = () => {
                             </Table>
 
                             <Table>
-                                {/* 테이블 제목을 좌측 상단에 표시 */}
                                 <TableCaption>위치정보</TableCaption>
                                 <tbody>
                                     <tr>
@@ -725,7 +709,6 @@ const BarRegistration = () => {
                             </Table>
 
                             <Table>
-                                {/* 테이블 제목을 좌측 상단에 표시 */}
                                 <TableCaption>기타정보</TableCaption>
                                 <tbody>
                                     <tr>
@@ -743,7 +726,6 @@ const BarRegistration = () => {
                             </Table>
 
                             <Table>
-                                {/* 테이블 제목을 좌측 상단에 표시 */}
                                 <TableCaption>매물사진</TableCaption>
                                 <tbody>
                                     <tr>
@@ -757,9 +739,6 @@ const BarRegistration = () => {
                                                 onChange={handleFileChange}
                                                 style={{ display: 'flex' }} // input을 숨김
                                             />
-
-                                            {/* <ImgCell colSpan={3}> */}
-                                            {/* 이미지 미리보기 및 삭제 버튼 */}
                                             <ImageContainer id="imageContainer">
                                                 {serverFiles.map(
                                                     (filePath, index) => (
@@ -807,8 +786,6 @@ const BarRegistration = () => {
                                                     ),
                                                 )}
                                             </ImageContainer>
-
-                                            {/* </ImgCell> */}
                                         </Cell>
                                     </tr>
                                 </tbody>

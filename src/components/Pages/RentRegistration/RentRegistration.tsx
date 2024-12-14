@@ -36,45 +36,7 @@ import {
 } from './RentRegistration.styles'
 import { CommCodesType } from 'types/commCodes.type'
 import { ProdValues } from 'types/rentRegistration.type'
-
-// interface ResultType {
-//     LIST: {
-//         [key: string]: CommCodesType[]
-//     }
-// }
-
-// interface CommCodesType {
-//     seqNo: string
-//     commCd: string
-//     dtlCd: string
-//     cdNm: string
-//     ord: string
-//     useYn: string
-// }
-
-// interface ProdValues {
-//     admin: string
-//     direction: string
-//     rcm: string
-//     room: string
-//     bath: string
-//     type: string
-//     tradeType: string
-//     title: string
-//     unitNo: string
-//     entrancePwd: string
-//     unitPwd: string
-//     phonNo1: string
-//     phonNo2: string
-//     deposit: string
-//     monthlyRent: string
-//     premiumFee: string
-//     premiumYn: string
-//     prodRoadAddr: string
-//     prodAddr: string
-//     etc: string
-// }
-
+import { SelectType } from 'types/SelectType'
 const mapCommCodeToSelectOptions = (
     codeList: CommCodesType[],
 ): SelectObjectType[] =>
@@ -112,6 +74,7 @@ const RentRegistration = () => {
     const [prevProdNo, setPrevProdNo] = useState('')
     const [uploadedFiles, setUploadedFiles] = useState<File[]>([])
     const [serverFiles, setServerFiles] = useState<string[]>([])
+    const [adminOptions, setAdminOptions] = useState<SelectType[]>([])
 
     async function getImgsrcByProdNo(prodNo: number) {
         const response = await get<string>('/api/product/getImgsrcByProdNo', [
@@ -129,36 +92,27 @@ const RentRegistration = () => {
             const {
                 chgResn,
                 bathCd,
-                chgUserId,
                 deposit,
-                depositAndMonthlyRent,
-                depositTotal,
                 directionCd,
                 entrancePwd,
                 etc,
                 monthlyRent,
-                moveInCd,
-                newDtm,
                 phoneNo1,
                 phoneNo2,
                 premiumFee,
                 premiumYn,
                 prodAddr,
-                prodDtlAddr,
                 prodNo,
                 prodRoadAddr,
                 rcmCd,
-                regUserId,
                 remarkCd,
-                rentTotal,
                 roomCd,
-                salePrice,
-                statusCd,
                 title,
                 tradeType,
                 type,
                 unitNo,
                 unitPwd,
+                prodMngUser,
             } = location.state.item
 
             setProdValues(prevState => ({
@@ -178,11 +132,12 @@ const RentRegistration = () => {
                 prodRoadAddr: prodRoadAddr || '',
                 prodAddr: prodAddr || '',
                 etc: etc || '',
-                remarks: remarkCd || [], // remarks는 배열로 설정
-                direction: directionCd || '', // 방향
-                rcm: rcmCd || '', // 추천
-                room: roomCd || '', // 방갯수
-                bath: bathCd || '', // 욕실 수
+                remarks: remarkCd || [],
+                direction: directionCd || '',
+                rcm: rcmCd || '',
+                room: roomCd || '',
+                bath: bathCd || '',
+                prodMngUser: prodMngUser || '',
             }))
 
             //수정/복사 코드 세팅
@@ -236,6 +191,34 @@ const RentRegistration = () => {
             setFlag(true)
         }
         getCommCode()
+
+        // 관리자정보 가져오기
+        async function getUserList() {
+            const response = await get<{
+                userNo: any
+                name: any
+                result: { LIST: { userNo: number; name: string }[] }
+            }>('/api/product/userList', [
+                { key: 'userNo', value: getSession('userNo') },
+            ])
+
+            if (
+                response.valid &&
+                response.result &&
+                Array.isArray(response.result.LIST)
+            ) {
+                const formattedOptions: SelectType[] = response.result.LIST.map(
+                    user => ({
+                        value: user.userNo,
+                        text: user.name,
+                    }),
+                )
+
+                setAdminOptions(formattedOptions)
+            }
+        }
+
+        getUserList()
     }, [])
 
     // 파일 업로드 핸들러
@@ -245,22 +228,26 @@ const RentRegistration = () => {
     }
 
     const { confirm } = useAlert({
-        icon: 'warning', // 아이콘 설정
-        title: '사진 삭제', // 타이틀
-        text: '기존 사진 파일을 삭제하시겠습니까?', // 메시지
+        icon: 'warning',
+        title: '사진 삭제',
+        text: '기존 사진 파일을 삭제하시겠습니까?',
     })
 
     const { open: ImgRemveSucc } = useAlert({
-        icon: 'success', // 아이콘 설정
-        title: '사진 삭제', // 타이틀
-        text: '삭제가 완료되었습니다.', // 메시지
+        icon: 'success',
+        title: '사진 삭제',
+        text: '삭제가 완료되었습니다.',
+    })
+
+    const { open: ImgRemveErr } = useAlert({
+        icon: 'error',
+        title: '사진 삭제',
+        text: '사진 파일 삭제중 오류가 발생하였습니다.',
     })
 
     const handleRemoveServerImage = async (filePath: string) => {
         try {
             confirm(async () => {
-                // 서버로 파일 삭제 요청 보내기
-
                 const response = await post('/api/product/removeServerImage', {
                     filePath,
                 })
@@ -273,11 +260,12 @@ const RentRegistration = () => {
 
                     ImgRemveSucc()
                 } else {
-                    console.error('파일 삭제 실패')
+                    ImgRemveErr()
                 }
             })
         } catch (error) {
             console.error('확인창 처리 중 오류 발생:', error)
+            ImgRemveErr()
         }
     }
 
@@ -286,7 +274,7 @@ const RentRegistration = () => {
     }
 
     const [prodValues, setProdValues] = useState<ProdValues>({
-        admin: '',
+        prodMngUser: '',
         direction: '', //방향
         rcm: '', //추천
         room: '', //방갯수
@@ -313,7 +301,7 @@ const RentRegistration = () => {
         (key: string) => (option: { value: string; text: string }) => {
             setProdValues(prevValues => ({
                 ...prevValues,
-                [key]: option.value, // 해당 key에 맞는 값을 업데이트
+                [key]: option.value,
             }))
         }
     // 라디오 onChange 핸들러
@@ -465,9 +453,9 @@ const RentRegistration = () => {
                         premiumYn: prodValues.premiumYn,
                         prodAddr: prodValues.prodAddr,
                         prodRoadAddr: prodValues.prodRoadAddr,
-                        newDtm: new Date().toISOString(), // 현재 시간을 ISO 형식으로 설정
-                        regUserId: 1234,
-                        chgUserId: 1234,
+                        regUserId: getSession('userNo'),
+                        chgUserId: getSession('userNo'),
+                        prodMngUser: prodValues.prodMngUser,
                     }),
                 ],
                 { type: 'application/json' },
@@ -492,7 +480,7 @@ const RentRegistration = () => {
                 } else {
                     regOpen()
                 }
-                navigate('/', {})
+                navigate('/home', {})
             }
         } catch (error) {
             console.error(error)
@@ -521,13 +509,13 @@ const RentRegistration = () => {
                             <TitleWrapper>
                                 <Title>임대등록</Title>
                                 <ASelector
-                                    options={codeItems['PR001']}
-                                    value={prodValues.admin}
-                                    onChange={handleOptionChange('admin')}
+                                    options={adminOptions}
+                                    value={prodValues.prodMngUser}
+                                    onChange={handleOptionChange('prodMngUser')}
+                                    placeholder="담당자"
                                 />
                             </TitleWrapper>
                             <Table>
-                                {/* 테이블 제목을 좌측 상단에 표시 */}
                                 <TableCaption>매물정보</TableCaption>
                                 <tbody>
                                     <tr>
@@ -628,7 +616,6 @@ const RentRegistration = () => {
                             </Table>
 
                             <Table>
-                                {/* 테이블 제목을 좌측 상단에 표시 */}
                                 <TableCaption>거래정보</TableCaption>
                                 <tbody>
                                     <tr>
@@ -677,7 +664,6 @@ const RentRegistration = () => {
                             </Table>
 
                             <Table>
-                                {/* 테이블 제목을 좌측 상단에 표시 */}
                                 <TableCaption>위치정보</TableCaption>
                                 <tbody>
                                     <tr>
@@ -735,7 +721,6 @@ const RentRegistration = () => {
                             </Table>
 
                             <Table>
-                                {/* 테이블 제목을 좌측 상단에 표시 */}
                                 <TableCaption>기타정보</TableCaption>
                                 <tbody>
                                     <tr>
@@ -753,7 +738,6 @@ const RentRegistration = () => {
                             </Table>
 
                             <Table>
-                                {/* 테이블 제목을 좌측 상단에 표시 */}
                                 <TableCaption>매물사진</TableCaption>
                                 <tbody>
                                     <tr>
@@ -765,11 +749,9 @@ const RentRegistration = () => {
                                                 multiple
                                                 accept="image/*"
                                                 onChange={handleFileChange}
-                                                style={{ display: 'flex' }} // input을 숨김
+                                                style={{ display: 'flex' }}
                                             />
 
-                                            {/* <ImgCell colSpan={3}> */}
-                                            {/* 이미지 미리보기 및 삭제 버튼 */}
                                             <ImageContainer id="imageContainer">
                                                 {serverFiles.map(
                                                     (filePath, index) => (
@@ -817,8 +799,6 @@ const RentRegistration = () => {
                                                     ),
                                                 )}
                                             </ImageContainer>
-
-                                            {/* </ImgCell> */}
                                         </Cell>
                                     </tr>
                                 </tbody>
