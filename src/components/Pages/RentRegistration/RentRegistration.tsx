@@ -393,6 +393,11 @@ const RentRegistration = () => {
         title: '주소정보',
         text: '주소정보 필수입니다.',
     })
+    const { open: prodMngUserValid } = useAlert({
+        icon: 'error',
+        title: '담당자정보',
+        text: '담당자정보는 필수입니다',
+    })
 
     async function addProdReg() {
         if (prodValues.type === '') {
@@ -423,6 +428,9 @@ const RentRegistration = () => {
 
         if (prodValues.prodAddr === '') {
             return prodAddrValid()
+        }
+        if (prodValues.prodMngUser === '') {
+            return prodMngUserValid()
         }
         const formData = new FormData()
 
