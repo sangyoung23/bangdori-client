@@ -277,20 +277,16 @@ const Map = () => {
                         }
 
                         const infoContent = `
-                            <div style="padding: 12px; font-size: 14px; line-height: 1.6; min-height: 100px;">
-                                <strong style="display: block; font-weight: bold; margin-bottom: 8px;">
-                                    <span style="color: #e74c3c; font-weight: normal;">
-                                        [${tradeTypeText}]
-                                    </span> ${title}
-                                </strong>
-                                <span style="display: block; color: #555;">
-                                    ${tradeDetails}
-                                </span>
-                                <span style="display: block; color: #555;">
-                                    ${etc}
-                                </span>
-                            </div>
-                        `
+    <div style="padding: 8px; font-size: 10px; line-height: 1.4;">
+        <strong style="font-weight: bold; color: #e74c3c; font-size: 12px;">
+            [${tradeTypeText}] ${title}
+        </strong>
+        <div style="color: #000;">
+            <span>${tradeDetails || '정보 없음'}</span>
+            <span style="display: block; font-size: 11px;">${etc}</span>
+        </div>
+    </div>
+`
 
                         const infowindow = new window.kakao.maps.InfoWindow({
                             content: infoContent,
@@ -631,7 +627,7 @@ const Map = () => {
                             </p>
                             <p>
                                 현관: {property.unitPwd} / 세대:{' '}
-                                {property.entrancePwd}
+                                {property.entrancePwd} / 호실: {property.unitNo}
                             </p>
                             <p>주소: {property.prodAddr}</p>
                             <p>
@@ -766,7 +762,8 @@ const Map = () => {
 
                         <PropertyDetail>
                             <strong>현관:</strong> {property.unitPwd} /{' '}
-                            <strong>세대:</strong> {property.entrancePwd}
+                            <strong>세대:</strong> {property.entrancePwd} /{' '}
+                            <strong>호실:</strong> {property.unitNo}
                         </PropertyDetail>
 
                         <PropertyDetail>
