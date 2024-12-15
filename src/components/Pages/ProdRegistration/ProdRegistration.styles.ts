@@ -13,7 +13,7 @@ export const Wrapper = styled.div`
     }
 
     @media (max-width: 768px) {
-        padding: 0 10px;
+        padding: 16px 10px;
     }
 `
 
