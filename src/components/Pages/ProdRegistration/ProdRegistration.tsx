@@ -285,7 +285,7 @@ const ProdRegistration = () => {
             ImgRemveErr()
         }
     }
-
+    console.log(serverFiles, '???')
     const handleRemoveImage = (index: number) => {
         setUploadedFiles(prev => prev.filter((_, i) => i !== index))
     }

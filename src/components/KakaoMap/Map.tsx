@@ -49,8 +49,8 @@ const Map = () => {
     const [selectedProds, setSelectedProds] = useState<DataType[]>([])
     const [modalOpen, setModalOpen] = useState(false)
     const [rangeFilter, setRangeFilter] = useState({
-        deposit: { min: 0, max: 10000 },
-        monthlyRent: { min: 0, max: 200 },
+        deposit: { min: 0, max: 99999 },
+        monthlyRent: { min: 0, max: 99999 },
     })
     const [codeItems, setCodeItems] = useState<
         Record<string, SelectObjectType[]>
@@ -229,6 +229,8 @@ const Map = () => {
                     depositAndMonthlyRent,
                     etc,
                     tradeType,
+                    salePricdAndDepoAndRent,
+                    depositAndMonthlyRentAndPreFee,
                 } = property
 
                 geocoder.addressSearch(prodAddr, (result: any, status: any) => {
@@ -262,22 +264,27 @@ const Map = () => {
                             }
                         })()
 
+                        let tradeDetails = ''
+                        // tradeType에 맞는 정보 선택
+                        if (['10', '20', '30', '40'].includes(tradeType)) {
+                            tradeDetails = depositAndMonthlyRent || '정보 없음'
+                        } else if (tradeType === '50') {
+                            tradeDetails =
+                                salePricdAndDepoAndRent || '정보 없음'
+                        } else if (tradeType === '60') {
+                            tradeDetails =
+                                depositAndMonthlyRentAndPreFee || '정보 없음'
+                        }
+
                         const infoContent = `
-                            <div style="
-                                padding: 12px;
-                                
-                                
-                                font-size: 14px;
-                                line-height: 1.6;
-                                min-height: 100px;
-                            ">
+                            <div style="padding: 12px; font-size: 14px; line-height: 1.6; min-height: 100px;">
                                 <strong style="display: block; font-weight: bold; margin-bottom: 8px;">
                                     <span style="color: #e74c3c; font-weight: normal;">
-                                    [${tradeTypeText}]
+                                        [${tradeTypeText}]
                                     </span> ${title}
                                 </strong>
                                 <span style="display: block; color: #555;">
-                                    ${depositAndMonthlyRent || '정보 없음'}
+                                    ${tradeDetails}
                                 </span>
                                 <span style="display: block; color: #555;">
                                     ${etc}
@@ -285,10 +292,10 @@ const Map = () => {
                             </div>
                         `
 
-                        const infoWindow = new window.kakao.maps.InfoWindow({
+                        const infowindow = new window.kakao.maps.InfoWindow({
                             content: infoContent,
                         })
-                        infoWindow.open(map, marker)
+                        infowindow.open(map, marker)
                     }
                 })
             })
@@ -332,7 +339,7 @@ const Map = () => {
                             }
                         },
                     )
-                }, 200)
+                }, 300)
             }
         }
     }, [locationAddr])

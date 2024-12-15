@@ -22,6 +22,7 @@ export const CommDiv = styled.div`
     padding: 0 40px;
     flex-wrap: nowrap;
     gap: 20px;
+    width: 100%;
 
     @media (max-width: 1024px) {
         flex-wrap: wrap;

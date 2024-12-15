@@ -9,7 +9,7 @@ import UserDropdown from 'components/Elements/UserDropDown/UserDropdown'
 const Header: React.FC<HeaderProps> = ({ handleInputChange }) => {
     const location = useLocation()
 
-    const searchInputPages = ['/', '/map']
+    const searchInputPages = ['/home', '/map']
 
     const styles = {
         icon: {

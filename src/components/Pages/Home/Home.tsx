@@ -122,7 +122,7 @@ function Home() {
             // flex: 1,
             // minWidth: 100,
             headerName: '금액',
-            width: 270,
+            width: 300,
             valueGetter: params => {
                 const tradeType = params.data.tradeType
                 const item = params.data
@@ -143,14 +143,14 @@ function Home() {
             // flex: 1,
             // minWidth: 130,
             headerName: '비밀번호(세대)',
-            width: 120,
+            width: 140,
         },
         {
             field: 'unitPwd',
             // flex: 1,
             // minWidth: 130,
             headerName: '비밀번호(현관)',
-            width: 120,
+            width: 140,
         },
         {
             field: 'prodAddr',
