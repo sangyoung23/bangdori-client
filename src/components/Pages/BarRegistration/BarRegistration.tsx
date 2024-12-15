@@ -403,24 +403,39 @@ const BarRegistration = () => {
         if (prodValues.title === '') {
             return titleValid()
         }
-        if (prodValues.phonNo1 === '') {
-            return phonNo1Valid()
-        }
+        // if (prodValues.phonNo1 === '') {
+        //     return phonNo1Valid()
+        // }
         if (prodValues.salePrice === '') {
-            return salePriceValid()
+            //return salePriceValid()
+            setProdValues(prevValues => ({
+                ...prevValues,
+                salePrice: '0',
+            }))
         }
-
         if (prodValues.depositTotal === '') {
-            return depositTotalValid()
+            //return depositTotalValid()
+            setProdValues(prevValues => ({
+                ...prevValues,
+                depositTotal: '0',
+            }))
         }
         if (prodValues.rentTotal === '') {
-            return rentTotalValid()
+            //return rentTotalValid()
+            setProdValues(prevValues => ({
+                ...prevValues,
+                rentTotal: '0',
+            }))
         }
-        if (prodValues.prodAddr === '') {
-            return prodAddrValid()
-        }
+        // if (prodValues.prodAddr === '') {
+        //     return prodAddrValid()
+        // }
         if (prodValues.prodMngUser === '') {
-            return prodMngUserValid()
+            //return prodMngUserValid()
+            setProdValues(prevValues => ({
+                ...prevValues,
+                prodMngUser: getSession('userNo'),
+            }))
         }
         const formData = new FormData()
 

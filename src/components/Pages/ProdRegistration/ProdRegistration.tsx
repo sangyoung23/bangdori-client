@@ -285,7 +285,7 @@ const ProdRegistration = () => {
             ImgRemveErr()
         }
     }
-    console.log(serverFiles, '???')
+
     const handleRemoveImage = (index: number) => {
         setUploadedFiles(prev => prev.filter((_, i) => i !== index))
     }
@@ -409,26 +409,38 @@ const ProdRegistration = () => {
         if (prodValues.title === '') {
             return titleValid()
         }
-        if (prodValues.phonNo1 === '') {
-            return phonNo1Valid()
-        }
-        if (prodValues.moveIn === '') {
-            return moveInValid()
-        }
+        // if (prodValues.phonNo1 === '') {
+        //     return phonNo1Valid()
+        // }
+        // if (prodValues.moveIn === '') {
+        //     return moveInValid()
+        // }
 
         if (prodValues.deposit === '') {
-            return depositValid()
+            //return depositValid()
+            setProdValues(prevValues => ({
+                ...prevValues,
+                deposit: '0',
+            }))
         }
         if (prodValues.monthlyRent === '') {
-            return monthlyRentValid()
+            //return monthlyRentValid()
+            setProdValues(prevValues => ({
+                ...prevValues,
+                monthlyRent: '0',
+            }))
         }
 
-        if (prodValues.prodAddr === '') {
-            return prodAddrValid()
-        }
+        // if (prodValues.prodAddr === '') {
+        //     return prodAddrValid()
+        // }
 
         if (prodValues.prodMngUser === '') {
-            return prodMngUserValid()
+            //return prodMngUserValid()
+            setProdValues(prevValues => ({
+                ...prevValues,
+                prodMngUser: getSession('userNo'),
+            }))
         }
 
         const formData = new FormData()
