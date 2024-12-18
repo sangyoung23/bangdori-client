@@ -233,6 +233,11 @@ const ProdRegistration = () => {
                 )
 
                 setAdminOptions(formattedOptions)
+
+                setProdValues(prevValues => ({
+                    ...prevValues,
+                    prodMngUser: getSession('userNo'),
+                }))
             }
         }
 
@@ -435,13 +440,13 @@ const ProdRegistration = () => {
         //     return prodAddrValid()
         // }
 
-        if (prodValues.prodMngUser === '') {
-            //return prodMngUserValid()
-            setProdValues(prevValues => ({
-                ...prevValues,
-                prodMngUser: getSession('userNo'),
-            }))
-        }
+        // if (prodValues.prodMngUser === '') {
+        //     //return prodMngUserValid()
+        //     setProdValues(prevValues => ({
+        //         ...prevValues,
+        //         prodMngUser: getSession('userNo'),
+        //     }))
+        // }
 
         const formData = new FormData()
         if (mode === 'U') {

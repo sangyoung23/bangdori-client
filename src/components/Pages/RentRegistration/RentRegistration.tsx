@@ -215,6 +215,11 @@ const RentRegistration = () => {
                 )
 
                 setAdminOptions(formattedOptions)
+
+                setProdValues(prevValues => ({
+                    ...prevValues,
+                    prodMngUser: getSession('userNo'),
+                }))
             }
         }
 
@@ -441,12 +446,12 @@ const RentRegistration = () => {
         // if (prodValues.prodAddr === '') {
         //     return prodAddrValid()
         // }
-        if (prodValues.prodMngUser === '') {
-            setProdValues(prevValues => ({
-                ...prevValues,
-                prodMngUser: getSession('userNo'),
-            }))
-        }
+        // if (prodValues.prodMngUser === '') {
+        //     setProdValues(prevValues => ({
+        //         ...prevValues,
+        //         prodMngUser: getSession('userNo'),
+        //     }))
+        // }
         const formData = new FormData()
 
         if (mode === 'U') {
