@@ -26,24 +26,20 @@ const ATextarea: React.FC<ATextareaProps> = ({
     rows = 4,
     cols = 50,
 }) => {
-    const handleFocus = (e: React.FocusEvent<HTMLTextAreaElement>) => {
+    const handleFocus = () => {
         if (disabled) return
-        const parent = e.target.parentElement as HTMLElement
-        //parent.style.boxShadow = '0 4px 8px rgba(0, 123, 255, 0.3)'
-        //parent.style.border = '1px solid #007bff'
     }
 
     const handleBlur = (e: React.FocusEvent<HTMLTextAreaElement>) => {
         if (disabled) return
         const parent = e.target.parentElement as HTMLElement
-        //parent.style.boxShadow = '0 2px 4px rgba(0, 0, 0, 0.1)'
         parent.style.border = 'none'
     }
 
     const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
         if (disabled) return
         if (onChange) {
-            onChange(e.target.value) // 변경된 텍스트를 부모로 전달
+            onChange(e.target.value)
         }
     }
 

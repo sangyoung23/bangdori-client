@@ -3,15 +3,15 @@ import styled from '@emotion/styled'
 export const Wrapper = styled.div`
     display: flex;
     justify-content: center;
-    align-items: flex-start; /* 항목들을 위쪽으로 정렬 */
-    height: 200vh; /* 화면 높이를 2배로 설정 (테스트 용도) */
+    align-items: flex-start;
+    height: 200vh;
 `
 export const TitleWrapper = styled.div`
     display: flex;
     justify-content: space-between;
     align-items: center;
     width: 100%;
-    margin-bottom: 16px; /* 아래쪽에 여백을 추가 */
+    margin-bottom: 16px;
 `
 
 export const ContantWrap = styled.div`
@@ -23,6 +23,7 @@ export const ContantWrap = styled.div`
 export const Title = styled.h1`
     font-size: 23px;
     font-weight: 500;
+    background-clip: text;
     -webkit-background-clip: text;
     text-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
     letter-spacing: 2px;
@@ -32,18 +33,17 @@ export const Title = styled.h1`
 export const Table = styled.table`
     width: 100%;
     border-collapse: collapse;
-    border-radius: 8px; /* 테이블 모서리를 둥글게 처리 */
-    background-color: #fafafa; /* 배경색을 부드럽게 설정 */
-    box-shadow: 0px 2px 10px rgba(0, 0, 0, 0.1); /* 테이블에 부드러운 그림자 효과 */
-    margin-top: 40px; /* 테이블과 캡션 사이의 간격 */
-    position: relative; /* 캡션을 absolute로 위치시키기 위한 relative 설정 */
+    border-radius: 8px;
+    background-color: #fafafa;
+    box-shadow: 0px 2px 10px rgba(0, 0, 0, 0.1);
+    margin-top: 40px;
+    position: relative;
     margin: 6% 0;
 `
 
-// caption을 좌측 상단에 배치하고, 테이블과 겹치지 않게 10px 위로 설정
 export const TableCaption = styled.caption`
     position: absolute;
-    top: -35px; /* 테이블 위로 10px 떨어지게 설정 */
+    top: -35px;
     padding: 5px 10px;
     font-size: 16px;
     font-weight: bold;
@@ -51,12 +51,11 @@ export const TableCaption = styled.caption`
     border-radius: 5px;
 `
 
-// 기본 셀 스타일 (td와 th에 모두 적용)
 export const Cell = styled.td`
     width: 35%;
     height: 60px;
     text-align: center;
-    background-color: #fff; /* 셀 배경색을 하얀색으로 설정 */
+    background-color: #fff;
     color: #000;
     font-size: 14px;
     line-height: 2;
@@ -70,7 +69,7 @@ export const CellInput = styled.td`
     width: 90%;
     height: 60px;
     text-align: center;
-    background-color: #fff; /* 셀 배경색을 하얀색으로 설정 */
+    background-color: #fff;
     color: #000;
     font-size: 14px;
     line-height: 2;
@@ -84,23 +83,22 @@ export const CellInput2 = styled.td`
     width: 100%;
     height: 60px;
     text-align: center;
-    background-color: #fff; /* 셀 배경색을 하얀색으로 설정 */
+    background-color: #fff;
     color: #000;
     font-size: 14px;
     line-height: 2;
     padding: 1% 0.5%;
 `
 
-// 특별 셀 스타일 (1열, 3열에 적용)
 export const SpecialCell = styled(Cell)`
     width: 14%;
-    background-color: #f9f9f9; /* 특별 셀 배경색 */
+    background-color: #f9f9f9;
     vertical-align: middle;
 `
 
 export const MapCell = styled(Cell)`
     width: 50%;
-    background-color: #f9f9f9; /* 특별 셀 배경색 */
+    background-color: #f9f9f9;
     vertical-align: middle;
 `
 export const BtnCell = styled(Cell)`
@@ -113,7 +111,6 @@ export const ImgCell = styled(SpecialCell)`
     height: 200px !important;
 `
 
-// 업로드된 이미지들을 슬라이드로 관리할 컨테이너
 export const ImageContainer = styled.div`
     display: inline-flex;
     gap: 10px;

@@ -1,4 +1,3 @@
-import 'App.css'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import Loader from 'components/Elements/Loader/Loader'
 import Login from 'components/Pages/Login/Login'
@@ -13,7 +12,6 @@ const App = () => {
         <>
             <Loader />
             <Routes>
-                {/* 로그인 시 로그인 화면으로 리다이렉트 */}
                 <Route path="/" element={<Navigate to="/login" />} />
                 <Route path="/login" element={<Login />} />
                 <Route path="/home" element={<Home />} />

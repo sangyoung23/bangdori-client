@@ -38,7 +38,7 @@ export const StyledTextarea = styled.textarea<{ disabled?: boolean }>`
     outline: none;
     font-size: 14px;
     color: ${props => (props.disabled ? '#999' : '#0c0707')};
-    resize: none; // textarea 크기 조정 비활성화
+    resize: none;
     height: auto;
     min-height: 80px;
 `

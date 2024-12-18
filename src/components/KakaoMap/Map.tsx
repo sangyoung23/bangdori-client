@@ -277,16 +277,16 @@ const Map = () => {
                         }
 
                         const infoContent = `
-    <div style="padding: 8px; font-size: 10px; line-height: 1.4;">
-        <strong style="font-weight: bold; color: #e74c3c; font-size: 12px;">
-            [${tradeTypeText}] ${title}
-        </strong>
-        <div style="color: #000;">
-            <span>${tradeDetails || '정보 없음'}</span>
-            <span style="display: block; font-size: 11px;">${etc}</span>
-        </div>
-    </div>
-`
+            <div style="padding: 8px; font-size: 10px; line-height: 1.4;">
+                <strong style="font-weight: bold; color: #e74c3c; font-size: 12px;">
+                    [${tradeTypeText}] ${title}
+                </strong>
+                <div style="color: #000;">
+                    <span>${tradeDetails || '정보 없음'}</span>
+                    <span style="display: block; font-size: 11px;">${etc}</span>
+                </div>
+            </div>
+            `
 
                         const infowindow = new window.kakao.maps.InfoWindow({
                             content: infoContent,
@@ -698,7 +698,6 @@ const Map = () => {
                 {selectedProds.map((property, index) => (
                     <PropertyInfoContainer key={index}>
                         <PropertyHeader>
-                            {/* tradeType 조건 */}
                             {property.tradeType === '10' && (
                                 <TradeTypeBadge>[건물]</TradeTypeBadge>
                             )}
@@ -718,7 +717,6 @@ const Map = () => {
                                 <TradeTypeBadge>[임대]</TradeTypeBadge>
                             )}
 
-                            {/* type 조건 */}
                             {property.type === '10' && (
                                 <TypeBadge>[원룸]</TypeBadge>
                             )}

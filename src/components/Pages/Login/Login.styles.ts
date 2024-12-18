@@ -11,6 +11,7 @@ export const Title = styled.h1`
     font-size: 48px;
     font-weight: 900;
     background: linear-gradient(45deg, #6a11cb 0%, #2575fc 100%);
+    background-clip: text;
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     text-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);

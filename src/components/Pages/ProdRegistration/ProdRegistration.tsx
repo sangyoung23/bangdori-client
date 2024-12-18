@@ -63,7 +63,7 @@ const ProdRegistration = () => {
     const [mode, setMode] = useState('')
 
     const location = useLocation()
-    const { setSession, getSession } = useSession()
+    const { getSession } = useSession()
     const navigate = useNavigate()
     const { get } = useAxios()
     const { post } = useAxios()
@@ -370,40 +370,6 @@ const ProdRegistration = () => {
         text: '매물명은 필수입니다.',
     })
 
-    const { open: phonNo1Valid } = useAlert({
-        icon: 'error',
-        title: '연락처1',
-        text: '연락처1은 필수입니다.',
-    })
-    const { open: depositValid } = useAlert({
-        icon: 'error',
-        title: '보증금',
-        text: '보증금은 필수입니다.',
-    })
-    const { open: monthlyRentValid } = useAlert({
-        icon: 'error',
-        title: '월세',
-        text: '월세는 필수입니다.',
-    })
-
-    const { open: moveInValid } = useAlert({
-        icon: 'error',
-        title: '입주정보',
-        text: '입주정보는 필수입니다.',
-    })
-
-    const { open: prodAddrValid } = useAlert({
-        icon: 'error',
-        title: '주소정보',
-        text: '주소정보 필수입니다.',
-    })
-
-    const { open: prodMngUserValid } = useAlert({
-        icon: 'error',
-        title: '담당자정보',
-        text: '담당자정보는 필수입니다',
-    })
-
     async function addProdReg() {
         if (prodValues.type === '') {
             return typeValid()
@@ -414,39 +380,19 @@ const ProdRegistration = () => {
         if (prodValues.title === '') {
             return titleValid()
         }
-        // if (prodValues.phonNo1 === '') {
-        //     return phonNo1Valid()
-        // }
-        // if (prodValues.moveIn === '') {
-        //     return moveInValid()
-        // }
 
         if (prodValues.deposit === '') {
-            //return depositValid()
             setProdValues(prevValues => ({
                 ...prevValues,
                 deposit: '0',
             }))
         }
         if (prodValues.monthlyRent === '') {
-            //return monthlyRentValid()
             setProdValues(prevValues => ({
                 ...prevValues,
                 monthlyRent: '0',
             }))
         }
-
-        // if (prodValues.prodAddr === '') {
-        //     return prodAddrValid()
-        // }
-
-        // if (prodValues.prodMngUser === '') {
-        //     //return prodMngUserValid()
-        //     setProdValues(prevValues => ({
-        //         ...prevValues,
-        //         prodMngUser: getSession('userNo'),
-        //     }))
-        // }
 
         const formData = new FormData()
         if (mode === 'U') {
@@ -791,10 +737,9 @@ const ProdRegistration = () => {
                                                 width="100%"
                                                 placeholder="지번주소"
                                                 value={prodValues.prodAddr}
-                                                onChange={
-                                                    //    handleInputChange('prodAddr')
-                                                    handleInput('prodAddr')
-                                                }
+                                                onChange={handleInput(
+                                                    'prodAddr',
+                                                )}
                                                 disabled={true}
                                             />
                                         </Cell>

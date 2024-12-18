@@ -13,6 +13,7 @@ export const Slider = styled.input`
     height: 4px;
     background: transparent;
     -webkit-appearance: none;
+    appearance: none;
 
     &::-webkit-slider-thumb {
         width: 16px;
@@ -22,7 +23,7 @@ export const Slider = styled.input`
         cursor: pointer;
         position: relative;
         z-index: 3;
-        border: 2px solid white; /* 테두리 추가 */
+        border: 2px solid white;
         transition: transform 0.2s ease;
     }
 

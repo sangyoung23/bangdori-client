@@ -1,11 +1,9 @@
-import React, { ChangeEvent, useState, useEffect } from 'react'
+import { ChangeEvent, useState, useEffect } from 'react'
 import { useAxios } from 'api/Axios'
 import { useSession } from 'api/Session'
 import Header from 'components/Elements/Header/Header'
 import AInput from 'components/Elements/AInput/AInput'
-import ACheckBoxGroup from 'components/Elements/ACheckBoxGroup/ACheckBoxGroup'
 import ASelector from 'components/Elements/ASelector/ASelector'
-import ACheckSelector from 'components/Elements/ACheckSelector/ACheckSelector'
 import AButton from 'components/Elements/AButton/AButton'
 import ARadioButtonGroup from 'components/Elements/ARadioButtonGroup/ARadioButtonGroup'
 import ATextarea from 'components/Elements/ATextarea/ATextarea'
@@ -46,8 +44,8 @@ const mapCommCodeToSelectOptions = (
     }))
 
 const COMM_CODE_TYPES = [
-    'PR001', //거래종류
-    'PR002', //거래방식
+    'PR001',
+    'PR002',
     'PR003',
     'PR004',
     'PR005',
@@ -65,7 +63,7 @@ const RentRegistration = () => {
     const [mode, setMode] = useState('')
 
     const location = useLocation()
-    const { setSession, getSession } = useSession()
+    const { getSession } = useSession()
     const navigate = useNavigate()
     const { get } = useAxios()
     const { post } = useAxios()
@@ -366,44 +364,6 @@ const RentRegistration = () => {
         text: '매물명은 필수입니다.',
     })
 
-    const { open: phonNo1Valid } = useAlert({
-        icon: 'error',
-        title: '연락처1',
-        text: '연락처1은 필수입니다.',
-    })
-    const { open: depositValid } = useAlert({
-        icon: 'error',
-        title: '보증금',
-        text: '보증금은 필수입니다.',
-    })
-    const { open: monthlyRentValid } = useAlert({
-        icon: 'error',
-        title: '월세',
-        text: '월세는 필수입니다.',
-    })
-
-    const { open: premiumFeeValid } = useAlert({
-        icon: 'error',
-        title: '권리금',
-        text: '권리금은 필수입니다.',
-    })
-    const { open: premiumYnValid } = useAlert({
-        icon: 'error',
-        title: '조절여부',
-        text: '조절여부는 필수입니다.',
-    })
-
-    const { open: prodAddrValid } = useAlert({
-        icon: 'error',
-        title: '주소정보',
-        text: '주소정보 필수입니다.',
-    })
-    const { open: prodMngUserValid } = useAlert({
-        icon: 'error',
-        title: '담당자정보',
-        text: '담당자정보는 필수입니다',
-    })
-
     async function addProdReg() {
         if (prodValues.type === '') {
             return typeValid()
@@ -414,44 +374,24 @@ const RentRegistration = () => {
         if (prodValues.title === '') {
             return titleValid()
         }
-        // if (prodValues.phonNo1 === '') {
-        //     return phonNo1Valid()
-        // }
         if (prodValues.premiumFee === '') {
-            //return premiumFeeValid()
             setProdValues(prevValues => ({
                 ...prevValues,
                 premiumFee: '0',
             }))
         }
-        //if (prodValues.premiumYn === '') {
-        // return premiumYnValid()
-        //}
-
         if (prodValues.deposit === '') {
-            //return depositValid()
             setProdValues(prevValues => ({
                 ...prevValues,
                 rentTotal: '0',
             }))
         }
         if (prodValues.monthlyRent === '') {
-            //return monthlyRentValid()
             setProdValues(prevValues => ({
                 ...prevValues,
                 rentTotal: '0',
             }))
         }
-
-        // if (prodValues.prodAddr === '') {
-        //     return prodAddrValid()
-        // }
-        // if (prodValues.prodMngUser === '') {
-        //     setProdValues(prevValues => ({
-        //         ...prevValues,
-        //         prodMngUser: getSession('userNo'),
-        //     }))
-        // }
         const formData = new FormData()
 
         if (mode === 'U') {

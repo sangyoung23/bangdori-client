@@ -61,7 +61,7 @@ const BarRegistration = () => {
     const [mode, setMode] = useState('')
 
     const location = useLocation()
-    const { setSession, getSession } = useSession()
+    const { getSession } = useSession()
     const navigate = useNavigate()
     const { get } = useAxios()
     const { post } = useAxios()
@@ -364,40 +364,6 @@ const BarRegistration = () => {
         text: '매물명은 필수입니다.',
     })
 
-    const { open: phonNo1Valid } = useAlert({
-        icon: 'error',
-        title: '연락처1',
-        text: '연락처1은 필수입니다.',
-    })
-    const { open: salePriceValid } = useAlert({
-        icon: 'error',
-        title: '매매금액',
-        text: '매매금액은 필수입니다.',
-    })
-    const { open: depositTotalValid } = useAlert({
-        icon: 'error',
-        title: '전체보증금',
-        text: '전체보증금는 필수입니다.',
-    })
-
-    const { open: rentTotalValid } = useAlert({
-        icon: 'error',
-        title: '전체임대료',
-        text: '전체임대료는 필수입니다.',
-    })
-
-    const { open: prodAddrValid } = useAlert({
-        icon: 'error',
-        title: '주소정보',
-        text: '주소정보 필수입니다.',
-    })
-
-    const { open: prodMngUserValid } = useAlert({
-        icon: 'error',
-        title: '담당자정보',
-        text: '담당자정보는 필수입니다',
-    })
-
     async function addProdReg() {
         if (prodValues.type === '') {
             return typeValid()
@@ -408,40 +374,26 @@ const BarRegistration = () => {
         if (prodValues.title === '') {
             return titleValid()
         }
-        // if (prodValues.phonNo1 === '') {
-        //     return phonNo1Valid()
-        // }
+
         if (prodValues.salePrice === '') {
-            //return salePriceValid()
             setProdValues(prevValues => ({
                 ...prevValues,
                 salePrice: '0',
             }))
         }
         if (prodValues.depositTotal === '') {
-            //return depositTotalValid()
             setProdValues(prevValues => ({
                 ...prevValues,
                 depositTotal: '0',
             }))
         }
         if (prodValues.rentTotal === '') {
-            //return rentTotalValid()
             setProdValues(prevValues => ({
                 ...prevValues,
                 rentTotal: '0',
             }))
         }
-        // if (prodValues.prodAddr === '') {
-        //     return prodAddrValid()
-        // }
-        // if (prodValues.prodMngUser === '') {
-        //     //return prodMngUserValid()
-        //     setProdValues(prevValues => ({
-        //         ...prevValues,
-        //         prodMngUser: getSession('userNo'),
-        //     }))
-        // }
+
         const formData = new FormData()
 
         if (mode === 'U') {
@@ -766,7 +718,7 @@ const BarRegistration = () => {
                                                 multiple
                                                 accept="image/*"
                                                 onChange={handleFileChange}
-                                                style={{ display: 'flex' }} // input을 숨김
+                                                style={{ display: 'flex' }}
                                             />
                                             <ImageContainer id="imageContainer">
                                                 {serverFiles.map(

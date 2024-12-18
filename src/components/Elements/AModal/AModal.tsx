@@ -17,7 +17,7 @@ const AModal: React.FC<AModalProps> = ({
     value,
     title,
     onClose,
-    onSave, // 저장 이벤트 콜백 추가
+    onSave,
     children,
     showSaveBtn = false,
     modalH,
@@ -27,14 +27,12 @@ const AModal: React.FC<AModalProps> = ({
     useEffect(() => {
         setIsOpen(value)
 
-        // 모달이 열리면 body 스크롤을 비활성화
         if (value) {
             document.body.style.overflow = 'hidden'
         } else {
             document.body.style.overflow = ''
         }
 
-        // cleanup: 컴포넌트가 언마운트될 때 overflow 초기화
         return () => {
             document.body.style.overflow = ''
         }
@@ -46,7 +44,7 @@ const AModal: React.FC<AModalProps> = ({
 
     const handleSave = () => {
         if (onSave) {
-            onSave() // 부모 컴포넌트로 이벤트 전달
+            onSave()
         }
     }
 

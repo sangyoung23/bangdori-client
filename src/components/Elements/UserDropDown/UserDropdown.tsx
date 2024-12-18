@@ -167,14 +167,6 @@ const UserDropdown = () => {
                 onClose={handleCloseModal}
                 onSave={handleUserFormSave}
             >
-                {/* <AInput
-                    label="아이디"
-                    type="text"
-                    iconType="user"
-                    width="100%"
-                    mb="13px"
-                    placeholder="변경할 아이디를 입력 해주세요."
-                /> */}
                 <AInput
                     onChange={handleChangePwd}
                     label="비밀번호"

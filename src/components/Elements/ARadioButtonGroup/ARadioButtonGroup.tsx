@@ -1,7 +1,4 @@
 import React, { useEffect, useState } from 'react'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faCheck } from '@fortawesome/free-solid-svg-icons'
-import { SelectObjectType } from 'types/select'
 import { ARadioButtonGroupProps } from 'types/aRadioButtonGroup.type'
 import {
     RadioButtonContainer,
@@ -9,7 +6,6 @@ import {
     RadioIcon,
 } from './ARadioButtonGroup.styles'
 
-// Component
 const ARadioButtonGroup: React.FC<ARadioButtonGroupProps> = ({
     items,
     value,
@@ -42,7 +38,6 @@ const ARadioButtonGroup: React.FC<ARadioButtonGroupProps> = ({
     const handleClick = (value: string) => {
         if (disabled) return
 
-        // 클릭한 항목의 객체 찾기
         const clickedItem = items.find(item => item.value === value)
         if (!clickedItem) return
 

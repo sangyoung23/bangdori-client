@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useAxios } from 'api/Axios'
 import { useSession } from 'api/Session'
 import { SelectObjectType } from 'types/select'
@@ -105,22 +105,16 @@ function Home() {
     const [headers] = useState<ColDef[]>([
         {
             field: 'prodNo',
-            // flex: 1,
-            // minWidth: 100,
             headerName: '매물번호',
             width: 100,
         },
         {
             field: 'title',
-            // flex: 1,
-            // minWidth: 100,
             headerName: '매물명',
             width: 150,
         },
         {
             field: 'depositAndMonthlyRent',
-            // flex: 1,
-            // minWidth: 100,
             headerName: '금액',
             width: 300,
             valueGetter: params => {
@@ -140,29 +134,21 @@ function Home() {
         },
         {
             field: 'entrancePwd',
-            // flex: 1,
-            // minWidth: 130,
             headerName: '비밀번호(세대)',
             width: 140,
         },
         {
             field: 'unitPwd',
-            // flex: 1,
-            // minWidth: 130,
             headerName: '비밀번호(현관)',
             width: 140,
         },
         {
             field: 'prodAddr',
-            // flex: 1,
-            // minWidth: 100,
             headerName: '주소',
             width: 350,
         },
         {
             field: 'phoneNo1',
-            // flex: 1,
-            // minWidth: 100,
             headerName: '연락처1',
             width: 160,
             valueFormatter: params => {
@@ -182,8 +168,6 @@ function Home() {
         },
         {
             field: 'phoneNo2',
-            // flex: 1,
-            // minWidth: 100,
             headerName: '연락처2',
             width: 160,
             valueFormatter: params => {
@@ -203,8 +187,6 @@ function Home() {
         },
         {
             field: 'etc',
-            // flex: 1,
-            // minWidth: 100,
             headerName: '기타정보',
             width: 340,
         },
@@ -444,7 +426,7 @@ function Home() {
                                         codeType,
                                         selectedItems,
                                     )
-                                } // Key 전달
+                                }
                                 mr="10px"
                             />
                         )

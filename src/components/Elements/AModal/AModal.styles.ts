@@ -61,8 +61,8 @@ export const ModalContent = styled.div`
     justify-content: left;
     padding: 24px;
     text-align: left;
-    margin-top: 20px; /* 수정: 모달 내용 상단 여백 추가 */
-    margin-bottom: 20px; /* 수정: 모달 내용 하단 여백 추가 */
+    margin-top: 20px;
+    margin-bottom: 20px;
 `
 
 export const ButtonGroup = styled.div`

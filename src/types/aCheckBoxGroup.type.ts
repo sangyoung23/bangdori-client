@@ -14,5 +14,5 @@ export interface ACheckBoxGroupProps {
     disabled?: boolean
     showRadio?: boolean
     designAlign?: string
-    onChange?: (selectedItems: SelectObjectType[]) => void // 선택 변경 시 실행
+    onChange?: (selectedItems: SelectObjectType[]) => void
 }

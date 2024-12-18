@@ -16,7 +16,6 @@ const ARangeSelector: React.FC<RangeSelectorProps> = ({
     onChange,
 }) => {
     const [isOpen, setIsOpen] = useState(false)
-    const [range, setRange] = useState({ min, max })
     const containerRef = useRef<HTMLDivElement>(null)
 
     useEffect(() => {
@@ -36,7 +35,6 @@ const ARangeSelector: React.FC<RangeSelectorProps> = ({
     }, [])
 
     const handleRangeChange = (newRange: { min: number; max: number }) => {
-        setRange(newRange)
         onChange?.(newRange)
     }
 

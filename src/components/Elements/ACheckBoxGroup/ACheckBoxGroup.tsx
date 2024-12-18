@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faCheck } from '@fortawesome/free-solid-svg-icons'
-import { SelectObjectType } from 'types/select'
 import { ACheckBoxGroupProps } from 'types/aCheckBoxGroup.type'
 import {
     CheckBoxContainer,
@@ -29,7 +28,7 @@ const ACheckBoxGroup: React.FC<ACheckBoxGroupProps> = ({
         value || defaultValues.map(item => item.value),
     )
     useEffect(() => {
-        setSelectedValues(value) // value 변경 시 상태 업데이트
+        setSelectedValues(value)
     }, [value])
 
     const flex = cols
@@ -61,7 +60,6 @@ const ACheckBoxGroup: React.FC<ACheckBoxGroupProps> = ({
 
         setSelectedValues(updatedValues)
 
-        // selectedValues를 SelectObjectType[]으로 변환하여 onChange 호출
         const selectedItems = items.filter(item =>
             updatedValues.includes(item.value),
         )

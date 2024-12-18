@@ -55,6 +55,7 @@ export const ContantWrap = styled.div`
 export const Title = styled.h1`
     font-size: 23px;
     font-weight: 500;
+    background-clip: text;
     -webkit-background-clip: text;
     text-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
     letter-spacing: 2px;

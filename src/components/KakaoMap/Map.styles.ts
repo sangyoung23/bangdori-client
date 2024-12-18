@@ -4,10 +4,10 @@ export const CommDiv = styled.div`
     display: flex;
     justify-content: start;
     align-items: center;
-    margin: 2rem auto; /* 수평 여백 추가 */
+    margin: 2rem auto;
     padding: 0 40px;
     flex-wrap: nowrap;
-    gap: 20px; /* 항목 간 여백 추가 */
+    gap: 20px;
 
     @media (max-width: 1024px) {
         flex-wrap: wrap;
