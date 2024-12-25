@@ -1,6 +1,6 @@
 import AInput from 'components/Elements/AInput/AInput'
 import AButton from 'components/Elements/AButton/AButton'
-import logo from 'assets/img/logo.png'
+import logo from 'assets/img/bangtori.png'
 import logo2 from 'assets/img/bangdoriLogo.png'
 
 import {
