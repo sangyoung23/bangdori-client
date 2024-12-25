@@ -8,6 +8,7 @@ import { useAlert } from 'components/Elements/Alert/Alert'
 import { DataType } from 'types/home.type'
 import { CommCodesType } from 'types/commCodes.type'
 import { useNavigate } from 'react-router-dom'
+import { formatDepositAndRent } from 'components/CommFuc/Formatter'
 
 import Grid from 'components/Grid/Grid'
 import Header from 'components/Elements/Header/Header'
@@ -53,6 +54,11 @@ function Home() {
         icon: 'error',
         title: '알림',
         text: '선택된 매물이 없습니다.',
+    })
+    const { open: moreSelectedItem } = useAlert({
+        icon: 'error',
+        title: '알림',
+        text: '하나의 매물만 선택 해주세요.',
     })
     const { open: successUpdate } = useAlert({
         icon: 'success',
@@ -111,22 +117,30 @@ function Home() {
         {
             field: 'title',
             headerName: '매물명',
-            width: 150,
+            width: 350,
+        },
+        {
+            field: 'unitNo',
+            headerName: '호수',
+            width: 100,
         },
         {
             field: 'depositAndMonthlyRent',
-            headerName: '금액',
-            width: 300,
+            headerName: '보증금/월세',
+            width: 400,
+
             valueGetter: params => {
                 const tradeType = params.data.tradeType
                 const item = params.data
 
                 if (['10', '20', '30', '40'].includes(tradeType)) {
-                    return item.depositAndMonthlyRent
+                    return formatDepositAndRent(item.depositAndMonthlyRent)
                 } else if (tradeType === '50') {
-                    return item.salePricdAndDepoAndRent
+                    return formatDepositAndRent(item.salePricdAndDepoAndRent)
                 } else if (tradeType === '60') {
-                    return item.depositAndMonthlyRentAndPreFee
+                    return formatDepositAndRent(
+                        item.depositAndMonthlyRentAndPreFee,
+                    )
                 }
 
                 return ''
@@ -135,12 +149,12 @@ function Home() {
         {
             field: 'entrancePwd',
             headerName: '비밀번호(세대)',
-            width: 140,
+            width: 200,
         },
         {
             field: 'unitPwd',
             headerName: '비밀번호(현관)',
-            width: 140,
+            width: 200,
         },
         {
             field: 'prodAddr',
@@ -150,7 +164,8 @@ function Home() {
         {
             field: 'phoneNo1',
             headerName: '연락처1',
-            width: 160,
+            width: 250,
+
             valueFormatter: params => {
                 const phoneNumber = params.value
                 if (!phoneNumber) return ''
@@ -169,7 +184,8 @@ function Home() {
         {
             field: 'phoneNo2',
             headerName: '연락처2',
-            width: 160,
+            width: 250,
+
             valueFormatter: params => {
                 const phoneNumber = params.value
                 if (!phoneNumber) return ''
@@ -275,21 +291,17 @@ function Home() {
         setSelectedItem(row)
     }
 
-    const handleRowClick = (item: unknown) => {
-        const row = item as DataType
-
-        if (row.prodAddr) {
-            navigate('/map', {
-                state: { item: row.prodAddr },
-            })
-        }
-    }
-
     const handleCrrection = () => {
         if (selectedItem.length === 0) {
             open()
             return
         }
+
+        if (selectedItem.length > 1) {
+            moreSelectedItem()
+            return
+        }
+
         const itemToUpdate = { ...selectedItem[0], chgResn: 'U' }
 
         switch (selectedItem[0].tradeType) {
@@ -317,6 +329,11 @@ function Home() {
     const handleCopy = () => {
         if (selectedItem.length === 0) {
             open()
+            return
+        }
+
+        if (selectedItem.length > 1) {
+            moreSelectedItem()
             return
         }
 
@@ -350,15 +367,22 @@ function Home() {
             return
         }
 
-        const response = await post<void>('/api/product/updateNewDtm', {
-            prodNo: selectedItem[0].prodNo,
-            userNo: getSession('userNo'),
-        })
+        try {
+            // 모든 항목에 대해 API 호출
+            await Promise.all(
+                selectedItem.map(item =>
+                    post<void>('/api/product/updateNewDtm', {
+                        prodNo: item.prodNo,
+                        userNo: getSession('userNo'),
+                    }),
+                ),
+            )
 
-        if (response.valid && response.result) {
             successUpdate(() => {
                 selectProduct()
             })
+        } catch (error) {
+            console.error('Error updating new DTM:', error)
         }
     }
 
@@ -368,14 +392,21 @@ function Home() {
             return
         }
 
-        const response = await post<void>('/api/product/deleteProduct', {
-            prodNo: selectedItem[0].prodNo,
-        })
+        try {
+            // 모든 항목에 대해 API 호출
+            await Promise.all(
+                selectedItem.map(item =>
+                    post<void>('/api/product/deleteProduct', {
+                        prodNo: item.prodNo,
+                    }),
+                ),
+            )
 
-        if (response.valid && response.result) {
             successDelete(() => {
                 selectProduct()
             })
+        } catch (error) {
+            console.error('Error deleting products:', error)
         }
     }
 
@@ -447,7 +478,6 @@ function Home() {
                     </AButton>
                 </BtnDiv>
                 <Grid
-                    onRowClick={handleRowClick}
                     onselectionchange={handleSelectionCheckBox}
                     items={filteredData}
                     columns={headers}

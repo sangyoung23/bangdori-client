@@ -16,7 +16,7 @@ import 'ag-grid-community/styles/ag-theme-quartz.css'
 const Grid: React.FC<PropsType> = ({
     items,
     columns,
-    selectMode = 'singleRow',
+    selectMode = 'multiRow',
     headerCheckbox = true,
     pagination = true,
     filter = false,
@@ -36,9 +36,14 @@ const Grid: React.FC<PropsType> = ({
             cellStyle: {
                 textAlign: 'center',
                 whiteSpace: 'normal',
+                wordWrap: 'break-word',
                 wordBreak: 'break-word',
             },
             resizable: resizable,
+            flex: 1,
+            minWidth: 100,
+            autoSize: true,
+            dndSource: false,
         }
     }, [filter, editable, resizable])
 
@@ -55,6 +60,8 @@ const Grid: React.FC<PropsType> = ({
         pagination,
         localeText: AG_GRID_LOCALE_KO,
         domLayout: 'normal',
+        suppressHorizontalScroll: false,
+        suppressMovableColumns: true,
     }
 
     // 화면 크기 변경 감지 및 그리드 사이즈 조정

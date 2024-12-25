@@ -3,7 +3,7 @@ import ARangeSelector from 'components/Elements/ARangeSelector/ARangeSelector'
 import ACheckSelector from 'components/Elements/ACheckSelector/ACheckSelector'
 import AButton from 'components/Elements/AButton/AButton'
 import AModal from 'components/Elements/AModal/AModal'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { useSession } from 'api/Session'
 import { formatDate, formatPhoneNumber } from 'components/CommFuc/Formatter'
 import { useAxios } from 'api/Axios'
@@ -41,7 +41,6 @@ const Map = () => {
     const [properties, setProperties] = useState<any[]>([])
     const [map, setMap] = useState<any>(null)
     const [geocoder, setGeocoder] = useState<any>(null)
-    const [locationAddr, setLocationAddr] = useState<string | null>(null)
     const [searchText, setSearchText] = useState('')
     const [filters, setFilters] = useState<Record<string, string[]>>({})
     const [filteredData, setFilteredData] = useState<DataType[]>([])
@@ -112,17 +111,6 @@ const Map = () => {
         }
     }
 
-    // 매물 관리 페이지에서 넘어온 주소를 처리하는 코드
-    useEffect(() => {
-        selectProduct()
-
-        const item = location.state?.item
-
-        if (item) {
-            setLocationAddr(item)
-        }
-    }, [location])
-
     // 조회조건에 따른 필터 하는 코드
     useEffect(() => {
         const filteredData = properties.filter(item => {
@@ -175,6 +163,7 @@ const Map = () => {
 
     // 맵검색 페이지가 렌더링 될 때 카카오맵을 만들어주는 코드
     useEffect(() => {
+        selectProduct()
         const fetchCodeItems = async () => {
             const processedCodeItems = COMM_CODE_TYPES.reduce(
                 (acc, codeType) => {
@@ -198,7 +187,7 @@ const Map = () => {
         const container = document.getElementById('map')
         const options = {
             center: new window.kakao.maps.LatLng(37.5665, 126.978),
-            level: 3,
+            level: 6,
         }
 
         const newMap = new window.kakao.maps.Map(container, options)
@@ -219,10 +208,25 @@ const Map = () => {
         setGeocoder(newGeocoder)
     }, [])
 
-    // 매물 리스트를 지도에 추가 해주는 로직
+    const markersRef = useRef<any[]>([]) // 마커들을 저장할 ref
+    const infoWindowsRef = useRef<any[]>([]) // InfoWindow들을 저장할 ref
+
+    // 매물 지도에 찍어주는 코드
     useEffect(() => {
-        if (properties.length > 0 && map && geocoder) {
-            properties.forEach(property => {
+        // 필터된 데이터 또는 기본 데이터를 선택
+        const dataToDisplay =
+            filteredData.length > 0 ? filteredData : properties
+
+        // 기존 마커와 InfoWindow를 모두 삭제
+        markersRef.current.forEach(marker => marker.setMap(null))
+        infoWindowsRef.current.forEach(infoWindow => infoWindow.close())
+
+        // 마커와 InfoWindow 배열 초기화
+        markersRef.current = []
+        infoWindowsRef.current = []
+
+        if (dataToDisplay.length > 0 && map && geocoder) {
+            dataToDisplay.forEach(property => {
                 const {
                     prodAddr,
                     title,
@@ -265,7 +269,6 @@ const Map = () => {
                         })()
 
                         let tradeDetails = ''
-                        // tradeType에 맞는 정보 선택
                         if (['10', '20', '30', '40'].includes(tradeType)) {
                             tradeDetails = depositAndMonthlyRent || '정보 없음'
                         } else if (tradeType === '50') {
@@ -277,28 +280,34 @@ const Map = () => {
                         }
 
                         const infoContent = `
-            <div style="padding: 8px; font-size: 10px; line-height: 1.4;">
-                <strong style="font-weight: bold; color: #e74c3c; font-size: 12px;">
-                    [${tradeTypeText}] ${title}
-                </strong>
-                <div style="color: #000;">
-                    <span>${tradeDetails || '정보 없음'}</span>
-                    <span style="display: block; font-size: 11px;">${etc}</span>
-                </div>
-            </div>
-            `
+                            <div style="padding: 8px; font-size: 10px; line-height: 1.4;">
+                                <strong style="font-weight: bold; color: #e74c3c; font-size: 12px;">
+                                    [${tradeTypeText}] ${title}
+                                </strong>
+                                <div style="color: #000;">
+                                    <span>${tradeDetails || '정보 없음'}</span>
+                                    <span style="display: block; font-size: 11px;">${etc}</span>
+                                </div>
+                            </div>
+                        `
 
                         const infowindow = new window.kakao.maps.InfoWindow({
                             content: infoContent,
                         })
+
+                        marker.setMap(map)
                         infowindow.open(map, marker)
+
+                        // 새로 생성한 marker와 infowindow를 ref에 저장
+                        markersRef.current.push(marker)
+                        infoWindowsRef.current.push(infowindow)
                     }
                 })
             })
 
             // 첫 번째 매물 주소로 지도 중심을 설정
-            const firstPropertyAddr = properties[0].prodAddr
-            if (!locationAddr) {
+            const firstPropertyAddr = dataToDisplay[0].prodAddr
+            if (firstPropertyAddr) {
                 geocoder.addressSearch(
                     firstPropertyAddr,
                     (result: any, status: any) => {
@@ -313,32 +322,7 @@ const Map = () => {
                 )
             }
         }
-    }, [properties, map, geocoder, locationAddr])
-
-    // 매물관리 페이지에서 넘어 왔을 때 넘어온 주소로 맵을 이동 시켜주는 코드
-    // 현재는 setTimeout으로 구현 해뒀는데 추후 개선 해야함
-    useEffect(() => {
-        if (map && geocoder) {
-            if (locationAddr) {
-                setTimeout(() => {
-                    geocoder.addressSearch(
-                        locationAddr,
-                        (result: any, status: any) => {
-                            if (
-                                status === window.kakao.maps.services.Status.OK
-                            ) {
-                                const coords = new window.kakao.maps.LatLng(
-                                    result[0].y,
-                                    result[0].x,
-                                )
-                                map.setCenter(coords)
-                            }
-                        },
-                    )
-                }, 300)
-            }
-        }
-    }, [locationAddr])
+    }, [properties, map, geocoder, filteredData])
 
     // 사이드바에서 매물 클릭 했을 때 해당 매물의 주소로 지도 이동 시켜주는 코드
     const handlePropertyClick = async (property: DataType[]) => {

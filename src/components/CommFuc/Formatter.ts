@@ -21,3 +21,19 @@ export const formatDatePicker = (date: Date): string => {
     const day = String(date.getDate()).padStart(2, '0') // 일자 두 자리로 포맷팅
     return `${year}${month}${day}`
 }
+
+// 보증금/월세 포매터
+export const formatDepositAndRent = (value: string) => {
+    if (!value) return ''
+
+    // 숫자 부분에 3자리 콤마 추가하는 함수
+    const formatNumber = (num: string) => {
+        const numericValue = parseInt(num.replace(/[^\d]/g, ''), 10) // 숫자만 추출
+        return isNaN(numericValue) ? num : numericValue.toLocaleString() // 콤마 추가
+    }
+
+    // 숫자와 텍스트를 분리해서 처리
+    const formattedValue = value.replace(/\d+/g, match => formatNumber(match))
+
+    return formattedValue
+}
