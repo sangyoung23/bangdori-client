@@ -772,7 +772,12 @@ const RentRegistration = () => {
                                 </tbody>
                             </Table>
 
-                            <div style={{ textAlign: 'center' }}>
+                            <div
+                                style={{
+                                    textAlign: 'center',
+                                    paddingBottom: '50px',
+                                }}
+                            >
                                 <AButton onClick={handleSaveProdInfo}>
                                     {mode === ''
                                         ? '저장하기'
