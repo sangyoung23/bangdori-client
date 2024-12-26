@@ -88,6 +88,8 @@ export const Table = styled.table`
     @media (max-width: 768px) {
         margin: 6% 0;
         font-size: 12px;
+        width: 100%;
+        table-layout: fixed;
     }
 `
 
@@ -96,7 +98,7 @@ export const TableCaption = styled.caption`
     top: -35px;
     padding: 5px 10px;
     font-size: 16px;
-    font-weight: bold;
+    // font-weight: bold;
     color: #747474;
     border-radius: 5px;
 
@@ -176,7 +178,7 @@ export const SpecialCell = styled(Cell)`
     width: 14%;
     background-color: #f9f9f9;
     vertical-align: middle;
-    font-weight: bold;
+    // font-weight: bold;
 
     @media (max-width: 768px) {
         width: 100%;
