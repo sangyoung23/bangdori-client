@@ -315,6 +315,23 @@ const Map = () => {
             })
 
             marker.propertyIndex = index
+
+            // 마커 클릭 이벤트 리스너 추가
+            window.kakao.maps.event.addListener(marker, 'click', () => {
+                const selectedProperty = filteredData[marker.propertyIndex]
+                const selectedX = selectedProperty.propertyX
+                const selectedY = selectedProperty.propertyY
+
+                const matchingProperties = filteredData.filter(property => {
+                    return (
+                        property.propertyX === selectedX &&
+                        property.propertyY === selectedY
+                    )
+                })
+
+                setVisibleProperties(matchingProperties)
+            })
+
             return marker
         })
 
