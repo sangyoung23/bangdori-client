@@ -4,6 +4,7 @@ import {
     SelectionChangedEvent,
     GridOptions,
     RowClickedEvent,
+    CellClickedEvent,
 } from 'ag-grid-community'
 import './grid.styles.css'
 import React, { useMemo, useRef, useEffect, useState } from 'react'
@@ -24,6 +25,7 @@ const Grid: React.FC<PropsType> = ({
     resizable = true,
     onselectionchange,
     onRowClick,
+    onCellClick,
 }) => {
     const gridRef = useRef<AgGridReact>(null)
     const gridContainerRef = useRef<HTMLDivElement>(null)
@@ -95,6 +97,11 @@ const Grid: React.FC<PropsType> = ({
         onRowClick?.(row)
     }
 
+    const handleCellClick = (event: CellClickedEvent) => {
+        const colId = event.colDef.field
+        onCellClick?.(colId as string)
+    }
+
     return (
         <div
             ref={gridContainerRef}
@@ -111,6 +118,7 @@ const Grid: React.FC<PropsType> = ({
                 }}
                 onSelectionChanged={handleSelectionChanged}
                 onRowClicked={handleRowClick}
+                onCellClicked={handleCellClick}
             />
         </div>
     )

@@ -11,4 +11,5 @@ export interface PropsType {
     resizable?: boolean
     onselectionchange?: (row: unknown[]) => void
     onRowClick?: (row: unknown) => void
+    onCellClick?: (colId: string) => void
 }

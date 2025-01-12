@@ -40,6 +40,8 @@ function Home() {
         Record<string, SelectObjectType[]>
     >({})
     const [rowData, setRowData] = useState<DataType[]>([])
+    const [phoneNo1, setPhoneNo1] = useState('')
+    const [phoneNo2, setPhoneNo2] = useState('')
     const [selectedItem, setSelectedItem] = useState<DataType[]>([])
     const [filteredData, setFilteredData] = useState<DataType[]>([])
     const [filters, setFilters] = useState<Record<string, string[]>>({})
@@ -291,6 +293,25 @@ function Home() {
         setSelectedItem(row)
     }
 
+    const handleRowClick = (items: unknown) => {
+        const data = items as DataType
+        if (data.phoneNo1) {
+            setPhoneNo1(data.phoneNo1)
+        }
+        if (data.phoneNo2) {
+            setPhoneNo2(data.phoneNo2)
+        }
+    }
+
+    const handleCellClick = (colId: string) => {
+        if (colId === 'phoneNo1' && phoneNo1) {
+            window.location.href = `tel:${phoneNo1}`
+        }
+        if (colId === 'phoneNo2' && phoneNo2) {
+            window.location.href = `tel:${phoneNo2}`
+        }
+    }
+
     const handleCrrection = () => {
         if (selectedItem.length === 0) {
             open()
@@ -478,6 +499,8 @@ function Home() {
                     </AButton>
                 </BtnDiv>
                 <Grid
+                    onCellClick={handleCellClick}
+                    onRowClick={handleRowClick}
                     onselectionchange={handleSelectionCheckBox}
                     items={filteredData}
                     columns={headers}
