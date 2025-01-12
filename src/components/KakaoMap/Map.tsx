@@ -302,7 +302,6 @@ const Map = () => {
         clusterer.clear()
         markersRef.current = []
 
-        // Create new markers
         const newMarkers = filteredData.map((property, index) => {
             const coords = new window.kakao.maps.LatLng(
                 property.propertyX,
@@ -322,6 +321,7 @@ const Map = () => {
                 const selectedX = selectedProperty.propertyX
                 const selectedY = selectedProperty.propertyY
 
+                // 동일한 좌표를 가진 매물 필터링
                 const matchingProperties = filteredData.filter(property => {
                     return (
                         property.propertyX === selectedX &&
@@ -329,7 +329,15 @@ const Map = () => {
                     )
                 })
 
-                setVisibleProperties(matchingProperties)
+                // tradeType이 '10'인 매물을 첫 번째로 정렬
+                const sortedProperties = matchingProperties.sort((a, b) => {
+                    if (a.tradeType === '10' && b.tradeType !== '10') return -1 // a를 먼저
+                    if (a.tradeType !== '10' && b.tradeType === '10') return 1 // b를 먼저
+                    return 0 // 기존 순서 유지
+                })
+
+                // 상태 업데이트
+                setVisibleProperties(sortedProperties)
             })
 
             return marker
