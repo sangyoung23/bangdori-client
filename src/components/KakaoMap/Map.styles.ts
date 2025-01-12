@@ -25,7 +25,7 @@ export const CommDiv = styled.div`
 export const Container = styled.div`
     display: flex;
     flex-direction: column;
-    height: 100vh;
+    height: calc(100vh - 180px);
 
     @media (min-width: 1024px) {
         flex-direction: row;
@@ -40,7 +40,7 @@ export const Sidebar = styled.div`
 
     @media (min-width: 1024px) {
         width: 360px;
-        height: 100vh;
+        height: calc(100vh - 180px);
     }
 `
 

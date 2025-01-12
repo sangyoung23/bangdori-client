@@ -15,6 +15,8 @@ export interface DataType {
     premiumFee: string
     premiumYn: string
     prodAddr: string
+    propertyX: string
+    propertyY: string
     prodDtlAddr: string
     prodNo: string
     prodRoadAddr: string

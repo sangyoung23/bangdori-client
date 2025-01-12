@@ -38,6 +38,9 @@ declare global {
 }
 
 const Map = () => {
+    const [clusterer, setClusterer] = useState<any>(null)
+    const [visibleProperties, setVisibleProperties] = useState<DataType[]>([])
+    const markersRef = useRef<any[]>([])
     const [properties, setProperties] = useState<any[]>([])
     const [map, setMap] = useState<any>(null)
     const [geocoder, setGeocoder] = useState<any>(null)
@@ -161,6 +164,115 @@ const Map = () => {
         setFilteredData(filteredData)
     }, [filters, rangeFilter, properties, searchText])
 
+    const updateVisibleProperties = (
+        currentMap: any,
+        currentClusterer: any,
+    ) => {
+        if (!currentMap || !currentClusterer || !filteredData.length) return
+
+        const bounds = currentMap.getBounds()
+
+        // Find properties within current map bounds
+        const visible = filteredData.filter(property => {
+            const position = new window.kakao.maps.LatLng(
+                property.propertyX,
+                property.propertyY,
+            )
+            return bounds.contain(position)
+        })
+
+        setVisibleProperties(visible)
+    }
+
+    useEffect(() => {
+        if (!window.kakao || !window.kakao.maps || !filteredData.length) return
+
+        const container = document.getElementById('map')
+        const options = {
+            center: new window.kakao.maps.LatLng(35.230365, 129.089654),
+            level: 6,
+        }
+
+        const newMap = new window.kakao.maps.Map(container, options)
+
+        // Add zoom control
+        const zoomControl = new window.kakao.maps.ZoomControl()
+        newMap.addControl(zoomControl, window.kakao.maps.ControlPosition.RIGHT)
+
+        // Add map type control
+        const mapTypeControl = new window.kakao.maps.MapTypeControl()
+        newMap.addControl(
+            mapTypeControl,
+            window.kakao.maps.ControlPosition.TOPRIGHT,
+        )
+
+        // Create clusterer
+        const newClusterer = new window.kakao.maps.MarkerClusterer({
+            map: newMap,
+            averageCenter: true,
+            minLevel: 4,
+            disableClickZoom: true,
+            gridSize: 60,
+            styles: [
+                {
+                    width: '50px',
+                    height: '50px',
+                    background: 'rgba(255, 80, 80, .8)',
+                    borderRadius: '25px',
+                    color: '#fff',
+                    textAlign: 'center',
+                    fontWeight: 'bold',
+                    lineHeight: '50px',
+                },
+            ],
+        })
+
+        setMap(newMap)
+        setClusterer(newClusterer)
+
+        // Update visible properties whenever the map moves, zooms, or clusters change
+        const handleMapChange = () =>
+            updateVisibleProperties(newMap, newClusterer)
+
+        // Add event listeners
+        window.kakao.maps.event.addListener(newMap, 'idle', handleMapChange)
+        window.kakao.maps.event.addListener(
+            newMap,
+            'zoom_changed',
+            handleMapChange,
+        )
+        window.kakao.maps.event.addListener(
+            newClusterer,
+            'clusterclick',
+            (cluster: any) => {
+                const level = newMap.getLevel() - 2
+                newMap.setLevel(level, { anchor: cluster.getCenter() })
+                updateVisibleProperties(newMap, newClusterer)
+            },
+        )
+
+        // Initial update
+        handleMapChange()
+
+        return () => {
+            window.kakao.maps.event.removeListener(
+                newMap,
+                'idle',
+                handleMapChange,
+            )
+            window.kakao.maps.event.removeListener(
+                newMap,
+                'zoom_changed',
+                handleMapChange,
+            )
+            window.kakao.maps.event.removeListener(
+                newClusterer,
+                'clusterclick',
+                handleMapChange,
+            )
+        }
+    }, [filteredData])
+
     // 맵검색 페이지가 렌더링 될 때 카카오맵을 만들어주는 코드
     useEffect(() => {
         selectProduct()
@@ -179,150 +291,46 @@ const Map = () => {
         }
 
         fetchCodeItems()
-
-        if (!window.kakao || !window.kakao.maps) {
-            return
-        }
-
-        const container = document.getElementById('map')
-        const options = {
-            center: new window.kakao.maps.LatLng(37.5665, 126.978),
-            level: 6,
-        }
-
-        const newMap = new window.kakao.maps.Map(container, options)
-        const newGeocoder = new window.kakao.maps.services.Geocoder()
-
-        // 줌 컨트롤 추가
-        const zoomControl = new window.kakao.maps.ZoomControl()
-        newMap.addControl(zoomControl, window.kakao.maps.ControlPosition.RIGHT) // 오른쪽에 추가
-
-        // 지도 타입 컨트롤 추가
-        const mapTypeControl = new window.kakao.maps.MapTypeControl()
-        newMap.addControl(
-            mapTypeControl,
-            window.kakao.maps.ControlPosition.TOPRIGHT,
-        ) // 오른쪽 상단에 추가
-
-        setMap(newMap)
-        setGeocoder(newGeocoder)
     }, [])
-
-    const markersRef = useRef<any[]>([]) // 마커들을 저장할 ref
-    const infoWindowsRef = useRef<any[]>([]) // InfoWindow들을 저장할 ref
 
     // 매물 지도에 찍어주는 코드
     useEffect(() => {
-        // 필터된 데이터 또는 기본 데이터를 선택
-        const dataToDisplay =
-            filteredData.length > 0 ? filteredData : properties
+        if (!map || !clusterer || !filteredData.length) return
 
-        // 기존 마커와 InfoWindow를 모두 삭제
+        // Clear existing markers
         markersRef.current.forEach(marker => marker.setMap(null))
-        infoWindowsRef.current.forEach(infoWindow => infoWindow.close())
-
-        // 마커와 InfoWindow 배열 초기화
+        clusterer.clear()
         markersRef.current = []
-        infoWindowsRef.current = []
 
-        if (dataToDisplay.length > 0 && map && geocoder) {
-            dataToDisplay.forEach(property => {
-                const {
-                    prodAddr,
-                    title,
-                    depositAndMonthlyRent,
-                    etc,
-                    tradeType,
-                    salePricdAndDepoAndRent,
-                    depositAndMonthlyRentAndPreFee,
-                } = property
+        // Create new markers
+        const newMarkers = filteredData.map((property, index) => {
+            const coords = new window.kakao.maps.LatLng(
+                property.propertyX,
+                property.propertyY,
+            )
 
-                geocoder.addressSearch(prodAddr, (result: any, status: any) => {
-                    if (status === window.kakao.maps.services.Status.OK) {
-                        const coords = new window.kakao.maps.LatLng(
-                            result[0].y,
-                            result[0].x,
-                        )
-
-                        const marker = new window.kakao.maps.Marker({
-                            map: map,
-                            position: coords,
-                        })
-
-                        const tradeTypeText = (() => {
-                            switch (tradeType) {
-                                case '10':
-                                    return '건물'
-                                case '20':
-                                    return '월세'
-                                case '30':
-                                    return '전세'
-                                case '40':
-                                    return '반전세'
-                                case '50':
-                                    return '매매'
-                                case '60':
-                                    return '임대'
-                                default:
-                                    return '알 수 없음'
-                            }
-                        })()
-
-                        let tradeDetails = ''
-                        if (['10', '20', '30', '40'].includes(tradeType)) {
-                            tradeDetails = depositAndMonthlyRent || '정보 없음'
-                        } else if (tradeType === '50') {
-                            tradeDetails =
-                                salePricdAndDepoAndRent || '정보 없음'
-                        } else if (tradeType === '60') {
-                            tradeDetails =
-                                depositAndMonthlyRentAndPreFee || '정보 없음'
-                        }
-
-                        const infoContent = `
-                            <div style="padding: 8px; font-size: 10px; line-height: 1.4;">
-                                <strong style="font-weight: bold; color: #e74c3c; font-size: 12px;">
-                                    [${tradeTypeText}] ${title}
-                                </strong>
-                                <div style="color: #000;">
-                                    <span>${tradeDetails || '정보 없음'}</span>
-                                    <span style="display: block; font-size: 11px;">${etc}</span>
-                                </div>
-                            </div>
-                        `
-
-                        const infowindow = new window.kakao.maps.InfoWindow({
-                            content: infoContent,
-                        })
-
-                        marker.setMap(map)
-                        infowindow.open(map, marker)
-
-                        // 새로 생성한 marker와 infowindow를 ref에 저장
-                        markersRef.current.push(marker)
-                        infoWindowsRef.current.push(infowindow)
-                    }
-                })
+            const marker = new window.kakao.maps.Marker({
+                position: coords,
+                title: property.title,
             })
 
-            // 첫 번째 매물 주소로 지도 중심을 설정
-            const firstPropertyAddr = dataToDisplay[0].prodAddr
-            if (firstPropertyAddr) {
-                geocoder.addressSearch(
-                    firstPropertyAddr,
-                    (result: any, status: any) => {
-                        if (status === window.kakao.maps.services.Status.OK) {
-                            const coords = new window.kakao.maps.LatLng(
-                                result[0].y,
-                                result[0].x,
-                            )
-                            map.setCenter(coords)
-                        }
-                    },
-                )
-            }
+            marker.propertyIndex = index
+            return marker
+        })
+
+        // Add markers to clusterer
+        markersRef.current = newMarkers
+        clusterer.addMarkers(newMarkers)
+
+        // Update visible properties
+        updateVisibleProperties(map, clusterer)
+
+        return () => {
+            markersRef.current.forEach(marker => marker.setMap(null))
+            clusterer.clear()
+            markersRef.current = []
         }
-    }, [properties, map, geocoder, filteredData])
+    }, [filteredData, map, clusterer])
 
     // 사이드바에서 매물 클릭 했을 때 해당 매물의 주소로 지도 이동 시켜주는 코드
     const handlePropertyClick = async (property: DataType[]) => {
@@ -337,19 +345,13 @@ const Map = () => {
             setModalOpen(true)
         }
 
-        if (map && geocoder) {
-            geocoder.addressSearch(
-                property[0].prodAddr,
-                (result: any, status: any) => {
-                    if (status === window.kakao.maps.services.Status.OK) {
-                        const coords = new window.kakao.maps.LatLng(
-                            result[0].y,
-                            result[0].x,
-                        )
-                        map.setCenter(coords)
-                    }
-                },
+        if (map) {
+            const coords = new window.kakao.maps.LatLng(
+                property[0].propertyX,
+                property[0].propertyY,
             )
+            map.setCenter(coords)
+            map.setLevel(3)
         }
     }
 
@@ -524,9 +526,9 @@ const Map = () => {
                             paddingBottom: '10px',
                         }}
                     >
-                        매물 리스트
+                        매물 리스트 ({visibleProperties.length}건)
                     </h2>
-                    {filteredData.map((property, index) => (
+                    {visibleProperties.map((property, index) => (
                         <Card
                             key={index}
                             onClick={() => handlePropertyClick(Array(property))}
