@@ -9,6 +9,7 @@ const Post = (props: {
     onClose: () => void
 }) => {
     const { setProdValues, company, onClose } = props
+    const [geocoder, setGeocoder] = useState<any>(null)
 
     const complete = (data: {
         address: string
@@ -37,6 +38,18 @@ const Post = (props: {
             fullAddress += extraAddress !== '' ? ` (${extraAddress})` : ''
         }
 
+        geocoder.addressSearch(jibunAddress, (result: any, status: any) => {
+            if (status === window.kakao.maps.services.Status.OK) {
+                setProdValues({
+                    ...company,
+                    prodAddr: jibunAddress,
+                    prodRoadAddr: roadAddress,
+                    propertyX: result[0].y,
+                    propertyY: result[0].x,
+                })
+            }
+        })
+
         setProdValues({
             ...company,
             prodAddr: jibunAddress,
@@ -48,7 +61,8 @@ const Post = (props: {
 
     useEffect(() => {
         document.body.style.overflow = 'hidden'
-
+        const newGeocoder = new window.kakao.maps.services.Geocoder()
+        setGeocoder(newGeocoder)
         return () => {
             document.body.style.overflow = 'auto'
         }

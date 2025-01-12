@@ -111,6 +111,8 @@ const RentRegistration = () => {
                 unitNo,
                 unitPwd,
                 prodMngUser,
+                propertyX,
+                propertyY,
             } = location.state.item
 
             setProdValues(prevState => ({
@@ -136,6 +138,8 @@ const RentRegistration = () => {
                 room: roomCd || '',
                 bath: bathCd || '',
                 prodMngUser: prodMngUser || '',
+                propertyX: propertyX || '',
+                propertyY: propertyY || '',
             }))
 
             //수정/복사 코드 세팅
@@ -297,6 +301,8 @@ const RentRegistration = () => {
         prodRoadAddr: '', //도로명주소
         prodAddr: '', //지번주소
         etc: '', //기타
+        propertyX: '', // 위도
+        propertyY: '', // 경도
     })
 
     // 공통 onChange 핸들러
@@ -424,6 +430,8 @@ const RentRegistration = () => {
                         regUserId: getSession('userNo'),
                         chgUserId: getSession('userNo'),
                         prodMngUser: prodValues.prodMngUser,
+                        propertyX: prodValues.propertyX,
+                        propertyY: prodValues.propertyY,
                     }),
                 ],
                 { type: 'application/json' },

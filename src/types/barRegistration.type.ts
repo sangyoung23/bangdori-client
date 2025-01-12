@@ -14,4 +14,6 @@ export interface ProdValues {
     prodRoadAddr: string
     prodAddr: string
     etc: string
+    propertyX: string
+    propertyY: string
 }
