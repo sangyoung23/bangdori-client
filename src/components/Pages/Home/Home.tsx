@@ -304,11 +304,17 @@ function Home() {
     }
 
     const handleCellClick = (colId: string) => {
+        const extractNumbers = (phoneNumber: string) => {
+            return phoneNumber.replace(/[^0-9]/g, '')
+        }
+
         if (colId === 'phoneNo1' && phoneNo1) {
-            window.location.href = `tel:${phoneNo1}`
+            const cleanedPhoneNo1 = extractNumbers(phoneNo1)
+            window.location.href = `tel:${cleanedPhoneNo1}`
         }
         if (colId === 'phoneNo2' && phoneNo2) {
-            window.location.href = `tel:${phoneNo2}`
+            const cleanedPhoneNo2 = extractNumbers(phoneNo2)
+            window.location.href = `tel:${cleanedPhoneNo2}`
         }
     }
 
