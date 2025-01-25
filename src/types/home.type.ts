@@ -1,3 +1,5 @@
+import { SelectObjectType } from './select'
+
 export interface DataType {
     bathCd: string
     deposit: string
@@ -30,4 +32,25 @@ export interface DataType {
     unitNo: string
     unitPwd: string
     [key: string]: string
+}
+
+export interface HeaderSectionProps {
+    mobileSize: boolean
+    handleInputChange: (value: string) => void
+}
+
+export interface FilterSectionProps {
+    handleRangeChange: (
+        type: 'deposit' | 'monthlyRent',
+        range: { min: number; max: number },
+    ) => void
+    codeItems: Record<string, SelectObjectType[]>
+    handleChangeSelector: (key: string, selectedItems: string[]) => void
+}
+
+export interface ButtonSectionProps {
+    handleCrrection: () => void
+    handleCopy: () => void
+    handleUpdateNewDtm: () => void
+    handleDeleteProd: () => void
 }

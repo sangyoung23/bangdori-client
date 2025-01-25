@@ -43,7 +43,6 @@ const Map = () => {
     const markersRef = useRef<any[]>([])
     const [properties, setProperties] = useState<any[]>([])
     const [map, setMap] = useState<any>(null)
-    const [geocoder, setGeocoder] = useState<any>(null)
     const [searchText, setSearchText] = useState('')
     const [filters, setFilters] = useState<Record<string, string[]>>({})
     const [filteredData, setFilteredData] = useState<DataType[]>([])
@@ -194,19 +193,15 @@ const Map = () => {
         }
 
         const newMap = new window.kakao.maps.Map(container, options)
-
-        // Add zoom control
         const zoomControl = new window.kakao.maps.ZoomControl()
         newMap.addControl(zoomControl, window.kakao.maps.ControlPosition.RIGHT)
 
-        // Add map type control
         const mapTypeControl = new window.kakao.maps.MapTypeControl()
         newMap.addControl(
             mapTypeControl,
             window.kakao.maps.ControlPosition.TOPRIGHT,
         )
 
-        // Create clusterer
         const newClusterer = new window.kakao.maps.MarkerClusterer({
             map: newMap,
             averageCenter: true,
@@ -230,11 +225,9 @@ const Map = () => {
         setMap(newMap)
         setClusterer(newClusterer)
 
-        // Update visible properties whenever the map moves, zooms, or clusters change
         const handleMapChange = () =>
             updateVisibleProperties(newMap, newClusterer)
 
-        // Add event listeners
         window.kakao.maps.event.addListener(newMap, 'idle', handleMapChange)
         window.kakao.maps.event.addListener(
             newMap,
@@ -251,7 +244,6 @@ const Map = () => {
             },
         )
 
-        // Initial update
         handleMapChange()
 
         return () => {
@@ -781,8 +773,32 @@ const Map = () => {
 
                         <PropertyDetail>
                             <strong>번호:</strong>{' '}
-                            {formatPhoneNumber(property.phoneNo1)} /{' '}
-                            {formatPhoneNumber(property.phoneNo2)}
+                            <a
+                                href={`tel:${property.phoneNo1}`}
+                                onClick={e => e.stopPropagation()}
+                                style={{
+                                    color: 'inherit',
+                                    textDecoration: 'none',
+                                }}
+                            >
+                                {formatPhoneNumber(property.phoneNo1)}
+                            </a>
+                            {property.phoneNo2 && (
+                                <>
+                                    {' '}
+                                    /{' '}
+                                    <a
+                                        href={`tel:${property.phoneNo2}`}
+                                        onClick={e => e.stopPropagation()}
+                                        style={{
+                                            color: 'inherit',
+                                            textDecoration: 'none',
+                                        }}
+                                    >
+                                        {formatPhoneNumber(property.phoneNo2)}
+                                    </a>
+                                </>
+                            )}
                         </PropertyDetail>
 
                         <PropertyDetail>

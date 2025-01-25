@@ -26,10 +26,11 @@ const Grid: React.FC<PropsType> = ({
     onselectionchange,
     onRowClick,
     onCellClick,
+    height,
 }) => {
     const gridRef = useRef<AgGridReact>(null)
     const gridContainerRef = useRef<HTMLDivElement>(null)
-    const [gridHeight, setGridHeight] = useState('650px')
+    const [gridHeight, setGridHeight] = useState(height || '650px')
 
     const defaultColDef = useMemo<ColDef>(() => {
         return {
@@ -69,8 +70,13 @@ const Grid: React.FC<PropsType> = ({
     // 화면 크기 변경 감지 및 그리드 사이즈 조정
     useEffect(() => {
         const handleResize = () => {
-            const newHeight = `${window.innerHeight * 0.7}px`
-            setGridHeight(newHeight)
+            // height prop이 전달된 경우 그 값을 사용, 아닌 경우 window 크기 기반 계산
+            if (height) {
+                setGridHeight(height)
+            } else {
+                const newHeight = `${window.innerHeight * 0.7}px`
+                setGridHeight(newHeight)
+            }
 
             const gridApi = gridRef.current?.api
             if (gridApi) {
@@ -79,13 +85,9 @@ const Grid: React.FC<PropsType> = ({
         }
 
         handleResize()
-
         window.addEventListener('resize', handleResize)
-
-        return () => {
-            window.removeEventListener('resize', handleResize)
-        }
-    }, [])
+        return () => window.removeEventListener('resize', handleResize)
+    }, [height])
 
     const handleSelectionChanged = (event: SelectionChangedEvent) => {
         const row = event.api.getSelectedRows()
