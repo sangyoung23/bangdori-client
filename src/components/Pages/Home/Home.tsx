@@ -3,7 +3,7 @@ import { useAxios } from 'api/Axios'
 import { useSession } from 'api/Session'
 import { SelectObjectType } from 'types/select'
 import { ColDef } from 'ag-grid-community'
-import { CommDiv, BtnDiv, Container } from './Home.styles'
+import { CommDiv, BtnDiv, Container, MobileHeaderDiv } from './Home.styles'
 import { useAlert } from 'components/Elements/Alert/Alert'
 import {
     DataType,
@@ -51,17 +51,21 @@ const styles = {
         color: '#333',
         fontWeight: '500',
         fontSize: '16px',
-        display: 'flex',
-        justifyContent: 'center',
-        padding: '10px 0',
+        marginTop: '5px',
+        marginBottom: '15px',
     },
 }
 
 const HeaderSection = ({ mobileSize, handleInputChange }: HeaderSectionProps) =>
     mobileSize ? (
-        <Link style={styles.link} to="/home">
-            <Img src={logo2} alt="로고" />
-        </Link>
+        <MobileHeaderDiv>
+            <Link style={styles.link} to="/home">
+                <Img src={logo2} alt="로고" />
+            </Link>
+            <Link style={styles.link} to="/map">
+                맵검색
+            </Link>
+        </MobileHeaderDiv>
     ) : (
         <Header handleInputChange={handleInputChange} />
     )
