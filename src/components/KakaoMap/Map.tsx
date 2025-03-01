@@ -629,8 +629,8 @@ const Map = () => {
                                     : '정보 없음'}
                             </p>
                             <p>
-                                현관: {property.unitPwd} / 세대:{' '}
-                                {property.entrancePwd} / 호실: {property.unitNo}
+                                현관: {property.entrancePwd} / 세대:{' '}
+                                {property.unitPwd} / 호실: {property.unitNo}
                             </p>
                             <p>주소: {property.prodAddr}</p>
                             <p>
