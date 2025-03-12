@@ -12,92 +12,20 @@ import {
     Img,
     LoginBtnDiv,
 } from './Login.styles'
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { useAxios } from 'api/Axios'
-import { useAlert } from 'components/Elements/Alert/Alert'
-import { useSession } from 'api/Session'
-
-interface LoginResponse {
-    userNo: number
-    userId: string
-    username: string
-    token: string
-}
-
-interface LoginFormData {
-    id: string
-    password: string
-}
+import { useLoginForm } from 'hooks/useLoginForm'
+import { useLoginSubmit } from 'hooks/useLoginSubmit'
 
 const Login = () => {
-    const [formData, setFormData] = useState<LoginFormData>({
-        id: '',
-        password: '',
-    })
+    const { formData, handleInputChange } = useLoginForm()
+    const { handleSubmit } = useLoginSubmit()
 
-    const { post } = useAxios()
-    const { setSession } = useSession()
-    const navigate = useNavigate()
-
-    const errorAlert = useAlert({
-        icon: 'error',
-        title: '알림',
-        text: '아이디와 비밀번호를 다시 확인해주세요.',
-    })
-
-    const successAlert = useAlert({
-        icon: 'success',
-        title: '알림',
-        text: '로그인 되었습니다.',
-    })
-
-    const handleInputChange =
-        (field: keyof LoginFormData) => (value: string) => {
-            setFormData(prev => ({
-                ...prev,
-                [field]: value,
-            }))
-        }
-
-    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-        e.preventDefault()
-
-        try {
-            const response = await post<LoginResponse>(
-                '/api/user/login',
-                {
-                    id: formData.id,
-                    password: formData.password,
-                },
-                true,
-            )
-
-            if (response.valid && response.result) {
-                saveUserSession(response.result as unknown as LoginResponse)
-
-                successAlert.open(() => {
-                    navigate('/home')
-                })
-            } else {
-                errorAlert.open()
-            }
-        } catch (error) {
-            console.error('로그인 에러:', error)
-            errorAlert.open()
-        }
-    }
-
-    const saveUserSession = (userData: LoginResponse) => {
-        setSession('auth-token', userData.token)
-        setSession('username', userData.username)
-        setSession('userId', userData.userId)
-        setSession('userNo', userData.userNo)
+    const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+        handleSubmit(e, formData)
     }
 
     return (
         <Wrapper>
-            <Form onSubmit={handleSubmit}>
+            <Form onSubmit={onSubmit}>
                 <LeftSection>
                     <Logo src={logo2} alt="방도리로고" />
                     <AInput
