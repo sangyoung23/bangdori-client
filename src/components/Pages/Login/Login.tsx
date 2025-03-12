@@ -13,80 +13,95 @@ import {
     LoginBtnDiv,
 } from './Login.styles'
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useAxios } from 'api/Axios'
 import { useAlert } from 'components/Elements/Alert/Alert'
 import { useSession } from 'api/Session'
-import { useNavigate } from 'react-router-dom'
 
-interface LoginProps {
+interface LoginResponse {
     userNo: number
     userId: string
     username: string
     token: string
 }
 
+interface LoginFormData {
+    id: string
+    password: string
+}
+
 const Login = () => {
-    const [id, setId] = useState('')
-    const [password, setPassword] = useState('')
+    const [formData, setFormData] = useState<LoginFormData>({
+        id: '',
+        password: '',
+    })
 
     const { post } = useAxios()
     const { setSession } = useSession()
     const navigate = useNavigate()
 
-    const { open } = useAlert({
+    const errorAlert = useAlert({
         icon: 'error',
         title: '알림',
         text: '아이디와 비밀번호를 다시 확인해주세요.',
     })
 
-    const { open: success } = useAlert({
+    const successAlert = useAlert({
         icon: 'success',
         title: '알림',
         text: '로그인 되었습니다.',
     })
 
-    const handleIdChange = (value: string) => {
-        setId(value)
-    }
-
-    const handlePasswordChange = (value: string) => {
-        setPassword(value)
-    }
+    const handleInputChange =
+        (field: keyof LoginFormData) => (value: string) => {
+            setFormData(prev => ({
+                ...prev,
+                [field]: value,
+            }))
+        }
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault()
 
-        const response = await post<LoginProps>(
-            '/api/user/login',
-            {
-                id: id,
-                password: password,
-            },
-            true,
-        )
+        try {
+            const response = await post<LoginResponse>(
+                '/api/user/login',
+                {
+                    id: formData.id,
+                    password: formData.password,
+                },
+                true,
+            )
 
-        if (response.valid && response.result?.token) {
-            setSession('auth-token', response.result.token)
-            setSession('username', response.result.username)
-            setSession('userId', response.result.userId)
-            setSession('userNo', response.result.userNo)
+            if (response.valid && response.result) {
+                saveUserSession(response.result as unknown as LoginResponse)
 
-            success(() => {
-                navigate('/home')
-            })
-        } else {
-            open()
-            return
+                successAlert.open(() => {
+                    navigate('/home')
+                })
+            } else {
+                errorAlert.open()
+            }
+        } catch (error) {
+            console.error('로그인 에러:', error)
+            errorAlert.open()
         }
+    }
+
+    const saveUserSession = (userData: LoginResponse) => {
+        setSession('auth-token', userData.token)
+        setSession('username', userData.username)
+        setSession('userId', userData.userId)
+        setSession('userNo', userData.userNo)
     }
 
     return (
         <Wrapper>
             <Form onSubmit={handleSubmit}>
                 <LeftSection>
-                    <Logo src={logo2} alt="logo" />
+                    <Logo src={logo2} alt="방도리로고" />
                     <AInput
-                        onChange={handleIdChange}
+                        onChange={handleInputChange('id')}
                         label="아이디"
                         type="text"
                         iconType="user"
@@ -94,7 +109,7 @@ const Login = () => {
                         placeholder="아이디를 입력 해주세요."
                     />
                     <AInput
-                        onChange={handlePasswordChange}
+                        onChange={handleInputChange('password')}
                         label="비밀번호"
                         type="password"
                         iconType="password"
@@ -106,7 +121,7 @@ const Login = () => {
                     </LoginBtnDiv>
                 </LeftSection>
                 <RightSection>
-                    <Img src={logo} alt="logo" />
+                    <Img src={logo} alt="방토리 이미지" />
                 </RightSection>
             </Form>
         </Wrapper>
