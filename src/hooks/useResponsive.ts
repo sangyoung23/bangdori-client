@@ -1,9 +1,6 @@
 import { useState, useEffect } from 'react'
 import { ColDef } from 'ag-grid-community'
-import {
-    formatDepositAndRent,
-    formatPhoneNumber,
-} from 'components/CommFuc/Formatter'
+import { formatDepositAndRent, formatPhoneNumber } from 'utils/Formatter'
 
 // 레이아웃/반응형 관리 부분
 export const useResponsive = () => {
