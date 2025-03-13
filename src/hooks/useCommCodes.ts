@@ -3,6 +3,7 @@ import { useSession } from 'api/Session'
 import { useEffect, useState } from 'react'
 import { CommCodesType } from 'types/commCodes.type'
 import { SelectObjectType } from 'types/select'
+import { COMM_CODE_TYPES } from 'constants/constants'
 
 const mapCommCodeToSelectOptions = (
     codeList: CommCodesType[],
@@ -11,17 +12,6 @@ const mapCommCodeToSelectOptions = (
         text: item.cdNm,
         value: item.dtlCd,
     }))
-
-const COMM_CODE_TYPES = [
-    'PR001',
-    'PR002',
-    'PR003',
-    'PR004',
-    'PR005',
-    'PR006',
-    'PR007',
-    'PR008',
-] as const
 
 // 공통 코드 데이터 관리 부분
 export const useCommCodes = (selectProduct: () => void) => {
