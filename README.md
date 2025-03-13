@@ -16,6 +16,7 @@ Bangdori 프로젝트의 프론트엔드 저장소입니다.
 -   **Create React App (CRA)** (번들러)
 -   **emotion** (CSS-in-JS 스타일링)
 -   **Axios** (HTTP 클라이언트)
+-   **커스텀 훅** (관심사 분리 및 로직 재사용)
 -   **Zustand** (상태 관리 라이브러리)
 -   **React-Bootstrap** (UI 컴포넌트 라이브러리)
 -   **SweetAlert2** (커스텀 알림 모달)
@@ -47,6 +48,18 @@ npm start
 ```sh
 npm run build
 ```
+
+## 🧰 주요 커스텀 훅
+
+프로젝트는 관심사 분리와 로직 재사용성을 높이기 위해 커스텀 훅 패턴을 적극 활용합니다:
+
+-   `useCommCodes`: 공통 코드 데이터를 관리하고 코드 맵핑 로직을 제공합니다.
+-   `useProductData`: 제품 데이터 조회, 필터링, 검색 기능을 처리합니다.
+-   `useResponsive`: 반응형 UI 구현을 위한 화면 크기 감지 및 레이아웃 조정 로직을 제공합니다.
+-   `useProductActions`: 제품 선택, 수정, 복사, 삭제 등 제품 관련 액션을 처리합니다.
+-   `useLoginForm`: 로그인 폼 상태와 입력 관리 로직을 제공합니다.
+-   `useLoginSubmit`: 로그인 API 호출 및 응답 처리 로직을 제공합니다.
+-   ....
 
 ## 🛠️ 개발 유틸리티
 
