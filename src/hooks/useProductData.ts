@@ -1,17 +1,7 @@
 import { useAxios } from 'api/Axios'
 import { useState, useEffect } from 'react'
 import { DataType } from 'types/home.type'
-
-const COMM_CODE_MAP: Record<string, keyof DataType> = {
-    PR001: 'type',
-    PR002: 'tradeType',
-    PR003: 'roomCd',
-    PR004: 'bathCd',
-    PR005: 'directionCd',
-    PR006: 'moveInCd',
-    PR007: 'rcmCd',
-    PR008: 'remarkCd',
-}
+import { COMM_CODE_MAP } from 'constants/constants'
 
 // 데이터 조회 및 관리 부분
 export const useProductData = () => {

@@ -17,28 +17,7 @@ import { useProductData } from 'hooks/useProductData'
 import { useCommCodes } from 'hooks/useCommCodes'
 import { useResponsive } from 'hooks/useResponsive'
 import { useProductActions } from 'hooks/useProductActions'
-
-const PLACEHOLDER_MAP = {
-    PR001: '거래종류',
-    PR002: '거래방식',
-    PR003: '방수',
-    PR004: '욕실수',
-    PR005: '방향',
-    PR006: '입주일',
-    PR007: '상태',
-    PR008: '추가옵션',
-} as const
-
-const COMM_CODE_TYPES = [
-    'PR001',
-    'PR002',
-    'PR003',
-    'PR004',
-    'PR005',
-    'PR006',
-    'PR007',
-    'PR008',
-] as const
+import { PLACEHOLDER_MAP, COMM_CODE_TYPES } from 'constants/constants'
 
 const styles = {
     link: {
