@@ -5,7 +5,11 @@ import AButton from 'components/Elements/AButton/AButton'
 import AModal from 'components/Elements/AModal/AModal'
 import { useEffect, useState, useRef } from 'react'
 import { useSession } from 'api/Session'
-import { COMM_CODE_TYPES, COMM_CODE_MAP } from 'constants/constants'
+import {
+    COMM_CODE_TYPES,
+    COMM_CODE_MAP,
+    PLACEHOLDER_MAP,
+} from 'constants/constants'
 import { formatDate, formatPhoneNumber } from 'utils/Formatter'
 import { useAxios } from 'api/Axios'
 import { DataType } from 'types/home.type'
@@ -148,7 +152,6 @@ const Map = () => {
 
         const bounds = currentMap.getBounds()
 
-        // Find properties within current map bounds
         const visible = filteredData.filter(property => {
             const position = new window.kakao.maps.LatLng(
                 property.propertyX,
@@ -485,25 +488,14 @@ const Map = () => {
                     mr="10px"
                 />
                 {COMM_CODE_TYPES.map((codeType, index) => {
-                    const placeholderMap = {
-                        PR001: '거래종류',
-                        PR002: '거래방식',
-                        PR003: '방수',
-                        PR004: '욕실수',
-                        PR005: '방향',
-                        PR006: '입주일',
-                        PR007: '상태',
-                        PR008: '추가옵션',
-                    }
-
                     return (
                         <ACheckSelector
                             key={codeType}
                             options={codeItems[codeType] || []}
-                            placeholder={placeholderMap[codeType]}
+                            placeholder={PLACEHOLDER_MAP[codeType]}
                             onChange={selectedItems =>
                                 handleChangeSelector(codeType, selectedItems)
-                            } // Key 전달
+                            }
                             mr="10px"
                         />
                     )
