@@ -5,11 +5,11 @@ import AButton from 'components/Elements/AButton/AButton'
 import AModal from 'components/Elements/AModal/AModal'
 import { useEffect, useState, useRef } from 'react'
 import { useSession } from 'api/Session'
+import { COMM_CODE_TYPES, COMM_CODE_MAP } from 'constants/constants'
 import { formatDate, formatPhoneNumber } from 'utils/Formatter'
 import { useAxios } from 'api/Axios'
 import { DataType } from 'types/home.type'
 import { CommCodesType } from 'types/commCodes.type'
-import { useLocation } from 'react-router-dom'
 import { SelectObjectType } from 'types/select'
 import { useAlert } from 'components/Elements/Alert/Alert'
 import { useNavigate } from 'react-router-dom'
@@ -57,7 +57,6 @@ const Map = () => {
         Record<string, SelectObjectType[]>
     >({})
 
-    const location = useLocation()
     const navigate = useNavigate()
     const { get, post } = useAxios()
     const { getSession } = useSession()
@@ -81,28 +80,6 @@ const Map = () => {
             text: item.cdNm,
             value: item.dtlCd,
         }))
-
-    const COMM_CODE_TYPES = [
-        'PR001',
-        'PR002',
-        'PR003',
-        'PR004',
-        'PR005',
-        'PR006',
-        'PR007',
-        'PR008',
-    ] as const
-
-    const COMM_CODE_MAP: Record<string, keyof DataType> = {
-        PR001: 'type',
-        PR002: 'tradeType',
-        PR003: 'roomCd',
-        PR004: 'bathCd',
-        PR005: 'directionCd',
-        PR006: 'moveInCd',
-        PR007: 'rcmCd',
-        PR008: 'remarkCd',
-    }
 
     // 공통 함수로 빼둔 매물 조회 함수
     const selectProduct = async () => {
