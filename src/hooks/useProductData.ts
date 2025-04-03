@@ -2,6 +2,7 @@ import { useAxios } from 'api/Axios'
 import { useState, useEffect } from 'react'
 import { DataType } from 'types/home.type'
 import { COMM_CODE_MAP } from 'constants/constants'
+import { useSession } from 'api/Session'
 
 // 데이터 조회 및 관리 부분
 export const useProductData = () => {
@@ -15,6 +16,7 @@ export const useProductData = () => {
     })
 
     const { get } = useAxios()
+    const { getSession } = useSession()
 
     useEffect(() => {
         const filteredData = rowData.filter(item => {
@@ -62,7 +64,11 @@ export const useProductData = () => {
     }, [filters, rangeFilter, rowData, searchText])
 
     const selectProduct = async () => {
-        const res = await get<DataType>('/api/product/products')
+        const userNo = getSession('userNo')
+        const res = await get<DataType>(
+            `/api/product/products?userNo=${userNo}`,
+        )
+
         if (res.valid && res.result) {
             setRowData(res.result.LIST)
         }

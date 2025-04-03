@@ -87,7 +87,8 @@ const Map = () => {
 
     // 공통 함수로 빼둔 매물 조회 함수
     const selectProduct = async () => {
-        const res = await get<DataType>('/api/product/products')
+        const userNo = getSession('userNo')
+        const res = await get<DataType>(`/api/product/products?userNo=${userNo}`)
 
         if (res.valid && res.result) {
             setProperties(res.result.LIST)
