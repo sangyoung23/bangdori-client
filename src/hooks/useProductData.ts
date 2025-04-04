@@ -64,9 +64,9 @@ export const useProductData = () => {
     }, [filters, rangeFilter, rowData, searchText])
 
     const selectProduct = async () => {
-        const userNo = getSession('userNo')
+        const corpNo = getSession('corpNo')
         const res = await get<DataType>(
-            `/api/product/products?userNo=${userNo}`,
+            `/api/product/products?corpNo=${corpNo}`,
         )
 
         if (res.valid && res.result) {
