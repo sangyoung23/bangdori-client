@@ -57,6 +57,7 @@ export const useLoginSubmit = () => {
         setSession('username', userData.username)
         setSession('userId', userData.userId)
         setSession('userNo', userData.userNo)
+        setSession('corpNo', userData.corpNo)
     }
 
     return {
