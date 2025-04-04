@@ -410,6 +410,7 @@ const ProdRegistration = () => {
             new Blob(
                 [
                     JSON.stringify({
+                        corpNo: getSession('corpNo'),
                         tradeType: prodValues.tradeType,
                         title: prodValues.title,
                         type: prodValues.type,

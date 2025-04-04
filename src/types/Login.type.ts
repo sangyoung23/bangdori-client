@@ -3,6 +3,7 @@ export interface LoginResponse {
     userId: string
     username: string
     token: string
+    corpNo: number
 }
 
 export interface LoginFormData {
