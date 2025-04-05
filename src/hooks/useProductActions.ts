@@ -119,11 +119,12 @@ export const useProductActions = (selectProduct: () => void) => {
         }
 
         try {
+            const { userNo } = getSession('userInfo')
             await Promise.all(
                 selectedItem.map(item =>
                     post<void>('/api/product/updateNewDtm', {
                         prodNo: item.prodNo,
-                        userNo: getSession('userNo'),
+                        userNo: userNo,
                     }),
                 ),
             )

@@ -37,7 +37,7 @@ const UserDropdown = () => {
 
     const { getSession, clearSession } = useSession()
     const { post } = useAxios()
-
+    const { userNo, userNm, userId } = getSession('userInfo')
     const { open } = useAlert({
         icon: 'success',
         title: '알림',
@@ -71,8 +71,8 @@ const UserDropdown = () => {
     }, [])
 
     const user = {
-        name: getSession('username'),
-        id: getSession('userId'),
+        name: userNm,
+        id: userId,
         avatar: userImg,
     }
 
@@ -107,7 +107,7 @@ const UserDropdown = () => {
         const response = await post<UserUpdateForm>(
             '/api/user/update/userInfo',
             {
-                userNo: getSession('userNo'),
+                userNo: userNo,
                 name: name,
                 phoneNo: phoneNo,
                 pwd: pwd,

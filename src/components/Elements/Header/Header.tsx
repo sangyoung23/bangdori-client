@@ -5,10 +5,12 @@ import { HeaderProps } from 'types/header.type'
 import logo2 from 'assets/img/bangdoriLogo.png'
 import AInput from 'components/Elements/AInput/AInput'
 import UserDropdown from 'components/Elements/UserDropDown/UserDropdown'
+import { useSession } from 'api/Session'
 
 const Header: React.FC<HeaderProps> = ({ handleInputChange }) => {
+    const { getSession } = useSession()
     const location = useLocation()
-
+    const { corpNm } = getSession('userInfo')
     const searchInputPages = ['/home', '/map']
 
     const styles = {
@@ -23,6 +25,16 @@ const Header: React.FC<HeaderProps> = ({ handleInputChange }) => {
             color: '#333',
             fontWeight: '500',
             fontSize: '16px',
+        },
+        userInfoBox: {
+            display: 'flex',
+        },
+        corpNm: {
+            borderRadius: '26px',
+            padding: '0px 12px',
+            marginRight: '10px',
+            fontWeight: '600',
+            lineHeight: '3',
         },
     }
 
@@ -58,7 +70,11 @@ const Header: React.FC<HeaderProps> = ({ handleInputChange }) => {
                     </Link>
                 </PageDiv>
             </EmptyDiv>
-            <UserDropdown />
+
+            <div style={styles.userInfoBox}>
+                <div style={styles.corpNm}>{corpNm}</div>
+                <UserDropdown />
+            </div>
         </NavBars>
     )
 }
