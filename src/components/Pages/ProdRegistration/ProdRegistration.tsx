@@ -68,7 +68,7 @@ const ProdRegistration = () => {
     const { get } = useAxios()
     const { post } = useAxios()
     const { postFormData } = useAxios()
-
+    const { userNo, corpNo } = getSession('userInfo')
     const [prevProdNo, setPrevProdNo] = useState('')
     const [uploadedFiles, setUploadedFiles] = useState<File[]>([])
     const [serverFiles, setServerFiles] = useState<string[]>([])
@@ -222,9 +222,7 @@ const ProdRegistration = () => {
                 userNo: any
                 name: any
                 result: { LIST: { userNo: number; name: string }[] }
-            }>('/api/product/userList', [
-                { key: 'userNo', value: getSession('userNo') },
-            ])
+            }>('/api/product/userList', [{ key: 'userNo', value: userNo }])
 
             if (
                 response.valid &&
@@ -242,7 +240,7 @@ const ProdRegistration = () => {
 
                 setProdValues(prevValues => ({
                     ...prevValues,
-                    prodMngUser: getSession('userNo'),
+                    prodMngUser: userNo,
                 }))
             }
         }
@@ -410,7 +408,7 @@ const ProdRegistration = () => {
             new Blob(
                 [
                     JSON.stringify({
-                        corpNo: getSession('corpNo'),
+                        corpNo: corpNo,
                         tradeType: prodValues.tradeType,
                         title: prodValues.title,
                         type: prodValues.type,
@@ -430,8 +428,8 @@ const ProdRegistration = () => {
                         moveInCd: prodValues.moveIn,
                         prodAddr: prodValues.prodAddr,
                         prodRoadAddr: prodValues.prodRoadAddr,
-                        regUserId: getSession('userNo'),
-                        chgUserId: getSession('userNo'),
+                        regUserId: userNo,
+                        chgUserId: userNo,
                         prodMngUser: prodValues.prodMngUser,
                         propertyX: prodValues.propertyX,
                         propertyY: prodValues.propertyY,

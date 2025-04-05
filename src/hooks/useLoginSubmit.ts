@@ -54,10 +54,13 @@ export const useLoginSubmit = () => {
 
     const saveUserSession = (userData: LoginResponse) => {
         setSession('auth-token', userData.token)
-        setSession('username', userData.username)
-        setSession('userId', userData.userId)
-        setSession('userNo', userData.userNo)
-        setSession('corpNo', userData.corpNo)
+        setSession('userInfo', {
+            userNm: userData.username,
+            userId: userData.userId,
+            userNo: userData.userNo,
+            corpNo: userData.corpNo,
+            corpNm: userData.corpNm,
+        })
     }
 
     return {

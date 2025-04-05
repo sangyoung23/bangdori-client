@@ -17,7 +17,7 @@ export const useProductData = () => {
 
     const { get } = useAxios()
     const { getSession } = useSession()
-
+    const { corpNo } = getSession('userInfo')
     useEffect(() => {
         const filteredData = rowData.filter(item => {
             const deposit = item.deposit ? Number(item.deposit) : 0
@@ -64,7 +64,6 @@ export const useProductData = () => {
     }, [filters, rangeFilter, rowData, searchText])
 
     const selectProduct = async () => {
-        const corpNo = getSession('corpNo')
         const res = await get<DataType>(
             `/api/product/products?corpNo=${corpNo}`,
         )
