@@ -32,7 +32,7 @@ export const useLoginSubmit = () => {
                 '/api/user/login',
                 {
                     id: formData.id,
-                    password: formData.password,
+                    password: btoa(formData.password),
                 },
                 true,
             )
