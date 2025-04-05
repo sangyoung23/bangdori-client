@@ -71,7 +71,7 @@ const BarRegistration = () => {
     const [uploadedFiles, setUploadedFiles] = useState<File[]>([])
     const [serverFiles, setServerFiles] = useState<string[]>([])
     const [adminOptions, setAdminOptions] = useState<SelectType[]>([])
-
+    const { corpNo, userNo } = getSession('userInfo')
     async function getImgsrcByProdNo(prodNo: number) {
         const response = await get<string>('/api/product/getImgsrcByProdNo', [
             { key: 'prodNo', value: String(prodNo) },
@@ -205,9 +205,7 @@ const BarRegistration = () => {
                 userNo: any
                 name: any
                 result: { LIST: { userNo: number; name: string }[] }
-            }>('/api/product/userList', [
-                { key: 'userNo', value: getSession('userNo') },
-            ])
+            }>('/api/product/userList', [{ key: 'userNo', value: userNo }])
 
             if (
                 response.valid &&
@@ -225,7 +223,7 @@ const BarRegistration = () => {
 
                 setProdValues(prevValues => ({
                     ...prevValues,
-                    prodMngUser: getSession('userNo'),
+                    prodMngUser: userNo,
                 }))
             }
         }
@@ -411,7 +409,7 @@ const BarRegistration = () => {
             new Blob(
                 [
                     JSON.stringify({
-                        corpNo: getSession('corpNo'),
+                        corpNo: corpNo,
                         tradeType: prodValues.tradeType,
                         title: prodValues.title,
                         type: prodValues.type,
@@ -427,8 +425,8 @@ const BarRegistration = () => {
                         rentTotal: prodValues.rentTotal,
                         prodAddr: prodValues.prodAddr,
                         prodRoadAddr: prodValues.prodRoadAddr,
-                        regUserId: getSession('userNo'),
-                        chgUserId: getSession('userNo'),
+                        regUserId: userNo,
+                        chgUserId: userNo,
                         prodMngUser: prodValues.prodMngUser,
                         propertyX: prodValues.propertyX,
                         propertyY: prodValues.propertyY,

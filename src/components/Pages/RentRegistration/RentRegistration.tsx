@@ -84,7 +84,7 @@ const RentRegistration = () => {
             setServerFiles(images) // 상태 업데이트
         }
     }
-
+    const { corpNo, userNo } = getSession('userInfo')
     useEffect(() => {
         if (location.state) {
             const {
@@ -200,9 +200,7 @@ const RentRegistration = () => {
                 userNo: any
                 name: any
                 result: { LIST: { userNo: number; name: string }[] }
-            }>('/api/product/userList', [
-                { key: 'userNo', value: getSession('userNo') },
-            ])
+            }>('/api/product/userList', [{ key: 'userNo', value: userNo }])
 
             if (
                 response.valid &&
@@ -220,7 +218,7 @@ const RentRegistration = () => {
 
                 setProdValues(prevValues => ({
                     ...prevValues,
-                    prodMngUser: getSession('userNo'),
+                    prodMngUser: userNo,
                 }))
             }
         }
@@ -409,7 +407,7 @@ const RentRegistration = () => {
             new Blob(
                 [
                     JSON.stringify({
-                        corpNo: getSession('corpNo'),
+                        corpNo: corpNo,
                         tradeType: prodValues.tradeType,
                         title: prodValues.title,
                         type: prodValues.type,
@@ -428,8 +426,8 @@ const RentRegistration = () => {
                         premiumYn: prodValues.premiumYn,
                         prodAddr: prodValues.prodAddr,
                         prodRoadAddr: prodValues.prodRoadAddr,
-                        regUserId: getSession('userNo'),
-                        chgUserId: getSession('userNo'),
+                        regUserId: userNo,
+                        chgUserId: userNo,
                         prodMngUser: prodValues.prodMngUser,
                         propertyX: prodValues.propertyX,
                         propertyY: prodValues.propertyY,
