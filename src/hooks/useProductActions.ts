@@ -11,7 +11,7 @@ export const useProductActions = (selectProduct: () => void) => {
     const [phoneNo2, setPhoneNo2] = useState('')
     const [selectedItem, setSelectedItem] = useState<DataType[]>([])
 
-    const { post } = useAxios()
+    const { post, del } = useAxios()
     const { getSession } = useSession()
     const navigate = useNavigate()
 
@@ -144,11 +144,7 @@ export const useProductActions = (selectProduct: () => void) => {
 
         try {
             await Promise.all(
-                selectedItem.map(item =>
-                    post<void>('/api/product/deleteProduct', {
-                        prodNo: item.prodNo,
-                    }),
-                ),
+                selectedItem.map(item => del(`/api/product/${item.prodNo}`)),
             )
             successDelete(() => {
                 selectProduct()
