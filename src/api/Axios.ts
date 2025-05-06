@@ -123,6 +123,38 @@ export const useAxios = () => {
         [authHeaders, errorHandler],
     )
 
+    const putFormData = useCallback(
+        async <T>(
+            endpoint: string,
+            formData: FormData,
+            isLoginRequest = false,
+        ): Promise<APIResponse<T>> => {
+            setIsLoading(true)
+            try {
+                const response = await axios.put<ApiResponse<T>>(
+                    endpoint,
+                    formData,
+                    {
+                        headers: {
+                            ...authHeaders(isLoginRequest),
+                        },
+                    },
+                )
+                return {
+                    valid: response.data.STATUS === '200',
+                    result: response.data.RESULT,
+                    message: response.data.MESSAGE,
+                }
+            } catch (error: any) {
+                errorHandler(error)
+                return { valid: false }
+            } finally {
+                setIsLoading(false)
+            }
+        },
+        [authHeaders, errorHandler],
+    )
+
     const get = useCallback(
         async <T>(
             endpoint: string,
@@ -141,6 +173,8 @@ export const useAxios = () => {
                     headers: { ...authHeaders(isLoginRequest) },
                 })
 
+                console.log(response, 'response')
+
                 return {
                     valid: response.data.STATUS === '200',
                     result: response.data.RESULT,
@@ -156,5 +190,90 @@ export const useAxios = () => {
         [authHeaders, errorHandler],
     )
 
-    return { post, postFormData, get }
+    const del = useCallback(
+        async <T>(
+            endpoint: string,
+            isLoginRequest = false,
+        ): Promise<APIResponse<T>> => {
+            setIsLoading(true)
+            try {
+                const response = await axios.delete<ApiResponse<T>>(endpoint, {
+                    headers: { ...authHeaders(isLoginRequest) },
+                })
+
+                return {
+                    valid: response.data.STATUS === '200',
+                    result: response.data.RESULT,
+                    message: response.data.MESSAGE,
+                }
+            } catch (error: any) {
+                errorHandler(error)
+                return { valid: false }
+            } finally {
+                setIsLoading(false)
+            }
+        },
+        [authHeaders, errorHandler],
+    )
+
+    const delWithBody = useCallback(
+        async <T>(
+            endpoint: string,
+            body: object,
+            isLoginRequest = false,
+        ): Promise<APIResponse<T>> => {
+            setIsLoading(true)
+            try {
+                const response = await axios.delete<ApiResponse<T>>(endpoint, {
+                    headers: { ...authHeaders(isLoginRequest) },
+                    data: body,
+                })
+
+                return {
+                    valid: response.data.STATUS === '200',
+                    result: response.data.RESULT,
+                    message: response.data.MESSAGE,
+                }
+            } catch (error: any) {
+                errorHandler(error)
+                return { valid: false }
+            } finally {
+                setIsLoading(false)
+            }
+        },
+        [authHeaders, errorHandler],
+    )
+
+    const patch = useCallback(
+        async <T>(
+            endpoint: string,
+            body: object,
+            isLoginRequest = false,
+        ): Promise<APIResponse<T>> => {
+            setIsLoading(true)
+            try {
+                const response = await axios.patch<ApiResponse<T>>(
+                    endpoint,
+                    body,
+                    {
+                        headers: { ...authHeaders(isLoginRequest) },
+                    },
+                )
+
+                return {
+                    valid: response.data.STATUS === '200',
+                    result: response.data.RESULT,
+                    message: response.data.MESSAGE,
+                }
+            } catch (error: any) {
+                errorHandler(error)
+                return { valid: false }
+            } finally {
+                setIsLoading(false)
+            }
+        },
+        [authHeaders, errorHandler],
+    )
+
+    return { post, get, del, patch, delWithBody, postFormData, putFormData }
 }
