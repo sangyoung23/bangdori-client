@@ -65,9 +65,8 @@ const RentRegistration = () => {
     const location = useLocation()
     const { getSession } = useSession()
     const navigate = useNavigate()
-    const { get } = useAxios()
-    const { post } = useAxios()
-    const { postFormData } = useAxios()
+    const { get, post, delWithBody } = useAxios()
+    const { postFormData, putFormData } = useAxios()
 
     const [prevProdNo, setPrevProdNo] = useState('')
     const [uploadedFiles, setUploadedFiles] = useState<File[]>([])
@@ -75,9 +74,7 @@ const RentRegistration = () => {
     const [adminOptions, setAdminOptions] = useState<SelectType[]>([])
 
     async function getImgsrcByProdNo(prodNo: number) {
-        const response = await get<string>('/api/product/getImgsrcByProdNo', [
-            { key: 'prodNo', value: String(prodNo) },
-        ])
+        const response = await get<string>(`/api/product/${prodNo}/images`)
 
         if (response.valid && response.result) {
             const images: string[] = response.result.LIST // LIST를 문자열 배열로 추출
@@ -195,12 +192,12 @@ const RentRegistration = () => {
         getCommCode()
 
         // 관리자정보 가져오기
-        async function getUserList() {
+        async function getUsers() {
             const response = await get<{
                 userNo: any
                 name: any
                 result: { LIST: { userNo: number; name: string }[] }
-            }>('/api/product/userList', [{ key: 'userNo', value: userNo }])
+            }>(`/api/product/users?userNo=${userNo}`)
 
             if (
                 response.valid &&
@@ -223,7 +220,7 @@ const RentRegistration = () => {
             }
         }
 
-        getUserList()
+        getUsers()
     }, [])
 
     // 파일 업로드 핸들러
@@ -253,7 +250,7 @@ const RentRegistration = () => {
     const handleRemoveServerImage = async (filePath: string) => {
         try {
             confirm(async () => {
-                const response = await post('/api/product/removeServerImage', {
+                const response = await delWithBody('/api/product/images', {
                     filePath,
                 })
 
@@ -443,11 +440,15 @@ const RentRegistration = () => {
         })
 
         try {
-            let requestUrl = '/api/product/addProdReg'
+            let requestUrl = '/api/product'
+            let response
+
             if (mode === 'U') {
-                requestUrl = '/api/product/udpateProdInfo'
+                requestUrl = `/api/product/${prevProdNo}`
+                response = await putFormData(requestUrl, formData)
+            } else {
+                response = await postFormData(requestUrl, formData)
             }
-            const response = await postFormData(requestUrl, formData)
 
             if (response.valid && response.result) {
                 if (mode === 'U') {
@@ -455,7 +456,7 @@ const RentRegistration = () => {
                 } else {
                     regOpen()
                 }
-                navigate('/home', {})
+                navigate('/home')
             }
         } catch (error) {
             console.error(error)

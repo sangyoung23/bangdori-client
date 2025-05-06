@@ -62,7 +62,7 @@ const Map = () => {
     >({})
 
     const navigate = useNavigate()
-    const { get, post } = useAxios()
+    const { get, post, del, patch } = useAxios()
     const { getSession } = useSession()
 
     const { corpNo, userNo } = getSession('userInfo')
@@ -89,9 +89,7 @@ const Map = () => {
 
     // 공통 함수로 빼둔 매물 조회 함수
     const selectProduct = async () => {
-        const res = await get<DataType>(
-            `/api/product/products?corpNo=${corpNo}`,
-        )
+        const res = await get<DataType>(`/api/product?corpNo=${corpNo}`)
 
         if (res.valid && res.result) {
             setProperties(res.result.LIST)
@@ -335,9 +333,9 @@ const Map = () => {
 
     // 사이드바에서 매물 클릭 했을 때 해당 매물의 주소로 지도 이동 시켜주는 코드
     const handlePropertyClick = async (property: DataType[]) => {
-        const response = await get<string>('/api/product/getImgsrcByProdNo', [
-            { key: 'prodNo', value: property[0].prodNo },
-        ])
+        const response = await get<string>(
+            `/api/product/${property[0].prodNo}/images`,
+        )
 
         if (response.valid && response.result) {
             const images: string[] = response.result.LIST
@@ -434,10 +432,12 @@ const Map = () => {
 
     // 매물 최신일자 업데이트
     const handleUpdateNewDtm = async (row: DataType) => {
-        const response = await post<void>('/api/product/updateNewDtm', {
-            prodNo: row.prodNo,
-            userNo: userNo,
-        })
+        const response = await patch<void>(
+            `/api/product/${row.prodNo}/refresh`,
+            {
+                userNo: userNo,
+            },
+        )
 
         if (response.valid && response.result) {
             successUpdate(() => {
@@ -448,9 +448,7 @@ const Map = () => {
 
     // 매물 삭제
     const handleDeleteProd = async (row: DataType) => {
-        const response = await post<void>('/api/product/deleteProduct', {
-            prodNo: row.prodNo,
-        })
+        const response = await del(`/api/product/${row.prodNo}`)
 
         if (response.valid && response.result) {
             successDelete(() => {
