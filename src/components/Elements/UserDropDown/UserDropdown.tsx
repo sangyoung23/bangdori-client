@@ -36,7 +36,7 @@ const UserDropdown = () => {
     const [phoneNo, setPhoneNo] = useState('')
 
     const { getSession, clearSession } = useSession()
-    const { post } = useAxios()
+    const { post, put } = useAxios()
     const { userNo, userNm, userId } = getSession('userInfo')
     const { open } = useAlert({
         icon: 'success',
@@ -104,15 +104,11 @@ const UserDropdown = () => {
     }
 
     const handleUserFormSave = async () => {
-        const response = await post<UserUpdateForm>(
-            '/api/user/update/userInfo',
-            {
-                userNo: userNo,
-                name: name,
-                phoneNo: phoneNo,
-                pwd: pwd,
-            },
-        )
+        const response = await put<UserUpdateForm>(`/api/users/${userNo}`, {
+            name: name,
+            phoneNo: phoneNo,
+            pwd: pwd,
+        })
 
         if (response.valid) {
             successUptUser(() => {

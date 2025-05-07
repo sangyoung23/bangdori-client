@@ -65,7 +65,6 @@ export const useProductData = () => {
 
     const selectProduct = async () => {
         const res = await get<DataType>(`/api/product?corpNo=${corpNo}`)
-        console.log(res, 'res')
         if (res.valid && res.result) {
             setRowData(res.result.LIST)
         }
