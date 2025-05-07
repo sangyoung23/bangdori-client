@@ -29,7 +29,7 @@ export const useLoginSubmit = () => {
 
         try {
             const response = await post<LoginResponse>(
-                '/api/user/login',
+                '/api/users/auth/login',
                 {
                     id: formData.id,
                     password: btoa(formData.password),
