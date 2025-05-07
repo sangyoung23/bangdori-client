@@ -24,9 +24,7 @@ export const useCommCodes = (selectProduct: () => void) => {
 
     useEffect(() => {
         async function getCommCode() {
-            const response = await get<CommCodesType>(
-                '/api/comm/code/commCodes',
-            )
+            const response = await get<CommCodesType>('/api/codes/grouped')
             selectProduct()
 
             if (response.valid && response.result) {
