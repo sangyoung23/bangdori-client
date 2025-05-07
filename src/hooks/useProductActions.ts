@@ -11,7 +11,7 @@ export const useProductActions = (selectProduct: () => void) => {
     const [phoneNo2, setPhoneNo2] = useState('')
     const [selectedItem, setSelectedItem] = useState<DataType[]>([])
 
-    const { post, del } = useAxios()
+    const { patch, del } = useAxios()
     const { getSession } = useSession()
     const navigate = useNavigate()
 
@@ -122,8 +122,7 @@ export const useProductActions = (selectProduct: () => void) => {
             const { userNo } = getSession('userInfo')
             await Promise.all(
                 selectedItem.map(item =>
-                    post<void>('/api/product/updateNewDtm', {
-                        prodNo: item.prodNo,
+                    patch<void>(`/api/product/${item.prodNo}/refresh`, {
                         userNo: userNo,
                     }),
                 ),
