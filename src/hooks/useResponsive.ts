@@ -43,19 +43,27 @@ export const useResponsive = () => {
             },
         },
         {
-            field: 'entrancePwd',
-            headerName: '비밀번호(세대)',
+            field: 'unitPwd',
+            headerName: '비밀번호(현관)',
             width: 200,
         },
         {
-            field: 'unitPwd',
-            headerName: '비밀번호(현관)',
+            field: 'entrancePwd',
+            headerName: '비밀번호(세대)',
             width: 200,
         },
         {
             field: 'prodAddr',
             headerName: '주소',
             width: 350,
+            valueFormatter: params => {
+                const addr = params.value || ''
+                const prefix = '부산 금정구 '
+                if (addr.startsWith(prefix)) {
+                    return addr.substring(prefix.length)
+                }
+                return addr
+            },
         },
         {
             field: 'phoneNo1',
