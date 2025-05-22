@@ -69,33 +69,11 @@ export const useResponsive = () => {
             field: 'phoneNo1',
             headerName: '연락처1',
             width: 250,
-            valueFormatter: params => {
-                const phoneNumber = params.value
-                if (!phoneNumber) return ''
-                const cleaned = phoneNumber.replace(/[^\d]/g, '')
-                if (cleaned.length === 10) {
-                    return formatPhoneNumber(cleaned)
-                } else if (cleaned.length === 11) {
-                    return formatPhoneNumber(cleaned)
-                }
-                return phoneNumber
-            },
         },
         {
             field: 'phoneNo2',
             headerName: '연락처2',
             width: 250,
-            valueFormatter: params => {
-                const phoneNumber = params.value
-                if (!phoneNumber) return ''
-                const cleaned = phoneNumber.replace(/[^\d]/g, '')
-                if (cleaned.length === 10) {
-                    return formatPhoneNumber(cleaned)
-                } else if (cleaned.length === 11) {
-                    return formatPhoneNumber(cleaned)
-                }
-                return phoneNumber
-            },
         },
         {
             field: 'etc',
