@@ -446,7 +446,7 @@ const ProdRegistration = () => {
 
         // 파일 추가 (이미지 파일)  새로 추가 된 사진 파일
         uploadedFiles.forEach(file => {
-            formData.append('imges', file)
+            formData.append('images', file)
         })
 
         try {
