@@ -436,7 +436,7 @@ const RentRegistration = () => {
 
         // 파일 추가 (이미지 파일)
         uploadedFiles.forEach(file => {
-            formData.append('imges', file)
+            formData.append('images', file)
         })
 
         try {
