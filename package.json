@@ -45,6 +45,8 @@
     "scripts": {
         "start": "react-scripts start",
         "build": "react-scripts build",
+        "build:prod": "cp .env.production .env && react-scripts build",
+        "build:uat": "cp .env.uat .env && react-scripts build",
         "test": "react-scripts test"
     },
     "eslintConfig": {
