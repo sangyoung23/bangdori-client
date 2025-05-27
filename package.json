@@ -45,8 +45,8 @@
     "scripts": {
         "start": "react-scripts start",
         "build": "react-scripts build",
-        "build:prod": "cp .env.production .env && react-scripts build",
-        "build:uat": "cp .env.uat .env && react-scripts build",
+        "build:prod": "copyfiles .env.production .env && react-scripts build",
+        "build:uat": "copyfiles .env.uat .env && react-scripts build",
         "test": "react-scripts test"
     },
     "eslintConfig": {
@@ -72,6 +72,7 @@
         "@emotion/babel-plugin": "11.13.5",
         "@eslint/js": "9.14.0",
         "@types/express": "5.0.0",
+        "copyfiles": "^2.4.1",
         "eslint": "8.57.1",
         "eslint-plugin-react": "7.37.2",
         "globals": "15.11.0"
