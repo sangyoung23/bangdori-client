@@ -43,12 +43,12 @@ export const useResponsive = () => {
             },
         },
         {
-            field: 'unitPwd',
+            field: 'entrancePwd',
             headerName: '비밀번호(현관)',
             width: 200,
         },
         {
-            field: 'entrancePwd',
+            field: 'unitPwd',
             headerName: '비밀번호(세대)',
             width: 200,
         },
