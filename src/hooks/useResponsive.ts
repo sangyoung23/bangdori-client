@@ -9,9 +9,9 @@ export const useResponsive = () => {
 
     const [defaultHeaders] = useState<ColDef[]>([
         {
-            field: 'prodNo',
-            headerName: '매물번호',
-            width: 100,
+            field: 'regDtm',
+            headerName: '등록일자',
+            width: 110,
         },
         {
             field: 'title',
