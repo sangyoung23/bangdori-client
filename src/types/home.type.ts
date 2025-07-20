@@ -26,6 +26,7 @@ export interface DataType {
     rentTotal: string
     roomCd: string
     salePrice: string
+    regDtm: string
     title: string
     tradeType: string
     type: string
