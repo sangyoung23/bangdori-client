@@ -22,14 +22,11 @@
         "ecmaVersion": 12,
         "sourceType": "module"
     },
-    "plugins": [
-        "react",
-        "@typescript-eslint"
-    ],
+    "plugins": ["react", "@typescript-eslint"],
     "rules": {
         "react/react-in-jsx-scope": "off",
-        "indent": ["error", 4],
-        "linebreak-style": ["error", "unix"],
+        "indent": "off",
+        "linebreak-style": 0,
         "quotes": ["error", "single"],
         "semi": ["error", "never"],
         "no-extra-semi": "error",
