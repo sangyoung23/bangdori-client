@@ -170,8 +170,8 @@ const Map = () => {
 
         const container = document.getElementById('map')
         const options = {
-            center: new window.kakao.maps.LatLng(35.230365, 129.089654),
-            level: 6,
+            center: new window.kakao.maps.LatLng(35.2295, 129.0887),
+            level: 4,
         }
 
         const newMap = new window.kakao.maps.Map(container, options)
@@ -250,6 +250,9 @@ const Map = () => {
     // 맵검색 페이지가 렌더링 될 때 카카오맵을 만들어주는 코드
     useEffect(() => {
         selectProduct()
+
+        setFilters({ PR002: ['20', '30'] })
+
         const fetchCodeItems = async () => {
             const processedCodeItems = COMM_CODE_TYPES.reduce(
                 (acc, codeType) => {
@@ -495,6 +498,7 @@ const Map = () => {
                             key={codeType}
                             options={codeItems[codeType] || []}
                             placeholder={PLACEHOLDER_MAP[codeType]}
+                            selectedItems={filters[codeType] || []}
                             onChange={selectedItems =>
                                 handleChangeSelector(codeType, selectedItems)
                             }
