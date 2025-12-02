@@ -9,7 +9,7 @@ export const useResponsive = () => {
 
     const [defaultHeaders] = useState<ColDef[]>([
         {
-            field: 'regDtm',
+            field: 'newDtm',
             headerName: '등록일자',
             width: 110,
         },

@@ -120,16 +120,20 @@ export const useProductActions = (selectProduct: () => void) => {
 
         try {
             const { userNo } = getSession('userInfo')
+
             await Promise.all(
                 selectedItem.map(item =>
                     patch<void>(`/api/product/${item.prodNo}/refresh`, {
-                        userNo: userNo,
+                        userNo,
                     }),
                 ),
             )
-            successUpdate(() => {
-                selectProduct()
-            })
+
+            // 🔥 여기에서 바로 목록 새로고침
+            await selectProduct()
+
+            // 🔔 성공 팝업은 그 다음에 띄우기
+            successUpdate()
         } catch (error) {
             console.error('Error updating new DTM:', error)
         }

@@ -10,11 +10,11 @@ import {
 const ACheckSelector: React.FC<MultiSelectProps> = ({
     options,
     onChange,
+    selectedItems = [],
     placeholder = '선택해주세요',
     mr,
 }) => {
     const [isOpen, setIsOpen] = useState(false)
-    const [selectedItems, setSelectedItems] = useState<string[]>([])
     const containerRef = useRef<HTMLDivElement>(null)
 
     useEffect(() => {
@@ -26,7 +26,6 @@ const ACheckSelector: React.FC<MultiSelectProps> = ({
                 setIsOpen(false)
             }
         }
-
         document.addEventListener('mousedown', handleClickOutside)
         return () => {
             document.removeEventListener('mousedown', handleClickOutside)
@@ -38,7 +37,6 @@ const ACheckSelector: React.FC<MultiSelectProps> = ({
             ? selectedItems.filter(item => item !== value)
             : [...selectedItems, value]
 
-        setSelectedItems(newSelectedItems)
         onChange?.(newSelectedItems)
     }
 
